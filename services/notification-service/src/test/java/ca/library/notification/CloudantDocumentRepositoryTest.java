@@ -42,6 +42,7 @@ class CloudantDocumentRepositoryTest {
                 .andExpect(header("Authorization", "Bearer test-token"))
                 .andExpect(jsonPath("$._id").value("notif-1"))
                 .andExpect(jsonPath("$.type").value("notification"))
+                .andExpect(jsonPath("$._rev").doesNotExist())
                 .andRespond(withStatus(org.springframework.http.HttpStatus.CONFLICT)
                         .contentType(MediaType.APPLICATION_JSON).body("{\"error\":\"conflict\"}"));
         repo.putNotification(new NotificationDocument("notif-1", "1-cloudant", "notification", 4, 1001,
@@ -54,6 +55,7 @@ class CloudantDocumentRepositoryTest {
         server.expect(requestTo("https://cloudant.example.test/library_audit/audit-1"))
                 .andExpect(method(HttpMethod.PUT))
                 .andExpect(jsonPath("$.type").value("audit"))
+                .andExpect(jsonPath("$._rev").doesNotExist())
                 .andRespond(withStatus(org.springframework.http.HttpStatus.CONFLICT)
                         .contentType(MediaType.APPLICATION_JSON).body("{\"error\":\"conflict\"}"));
         AuditDocument audit = new AuditDocument("audit-1", "1-cloudant", "audit", "evt-1", "LoanCheckedOut",
@@ -97,6 +99,25 @@ class CloudantDocumentRepositoryTest {
                         .contentType(MediaType.APPLICATION_JSON).body("{\"error\":\"conflict\"}"));
         assertThatThrownBy(() -> repo.updateNotificationRead("notif-1", true, "1-old"))
                 .isInstanceOf(DocumentConflictException.class);
+        server.verify();
+    }
+
+    @Test
+    void ensureIndexesSkipsExistingAndCreatesMissing() {
+        server.expect(requestTo("https://cloudant.example.test/library_notifications/_index"))
+                .andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("""
+                        {"indexes":[{"name":"notifications-by-type-created-at"}]}
+                        """, MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://cloudant.example.test/library_notifications/_index"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.name").value("notifications-by-type-member-created-at"))
+                .andExpect(jsonPath("$.type").value("json"))
+                .andExpect(jsonPath("$.index.fields[0]").value("type"))
+                .andExpect(jsonPath("$.index.fields[1]").value("memberId"))
+                .andExpect(jsonPath("$.index.fields[2]").value("createdAt"))
+                .andRespond(withSuccess("{\"result\":\"created\"}", MediaType.APPLICATION_JSON));
+        repo.ensureIndexes();
         server.verify();
     }
 

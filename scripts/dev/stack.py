@@ -244,7 +244,7 @@ def service_env() -> dict[str, str]:
         "INTERNAL_API_TOKEN": "library-internal-dev-token",
         "MONGO_URI": "mongodb://localhost:27017",
         "MONGO_DATABASE": "library_notifications",
-        "DOCUMENT_STORE_MODE": "mongo",
+        "DOCUMENT_STORE_MODE": os.environ.get("DOCUMENT_STORE_MODE", "mongo"),
         "MONGO_NOTIFICATIONS_DB": "library_notifications",
         "MONGO_AUDIT_DB": "library_audit",
         "NOTIFICATION_EMAIL_ENABLED": "false",
@@ -256,6 +256,9 @@ def service_env() -> dict[str, str]:
         "GATEWAY_RATE_LIMIT_RPM": os.environ.get("GATEWAY_RATE_LIMIT_RPM", "6000"),
         "GATEWAY_RATE_LIMIT_BURST": os.environ.get("GATEWAY_RATE_LIMIT_BURST", "600"),
     }
+    for key, value in os.environ.items():
+        if key.startswith("CLOUDANT_"):
+            env[key] = value
     return env
 
 

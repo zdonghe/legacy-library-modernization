@@ -27,6 +27,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "scripts" / "migrate"))
 sys.path.insert(0, str(ROOT / "scripts" / "parity"))
 
@@ -195,31 +196,26 @@ def export_audit_mongo(docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def export_audit_cloudant(docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    import httpx
+    from cloudant_client import CloudantClient
 
-    base = os.environ.get("CLOUDANT_URL", "").rstrip("/")
-    if not base:
-        raise RuntimeError("CLOUDANT_URL is required when DOCUMENT_STORE_MODE=cloudant")
-    token = os.environ.get("CLOUDANT_BEARER_TOKEN", "")
-    headers = {"Authorization": os.environ.get("CLOUDANT_AUTH_HEADER") or f"Bearer {token}"}
     db = os.environ.get("CLOUDANT_AUDIT_DB", "library_audit")
-    with httpx.Client(base_url=base, headers=headers, timeout=20.0) as client:
+    with CloudantClient.from_env() as cloudant:
+        cloudant.ensure_database(db)
         for doc in docs:
             body = {
                 "_id": doc["doc_id"], "type": "audit", "eventId": doc["eventId"], "eventType": doc["eventType"],
                 "memberId": doc["memberId"], "entityId": doc["entityId"], "message": doc["message"],
                 "createdAt": doc["createdAt"], "correlationId": doc["correlationId"],
             }
-            resp = client.put(f"/{db}/{doc['doc_id']}", json=body)
-            if resp.status_code not in (201, 202, 409):
-                resp.raise_for_status()
-        all_docs = client.get(f"/{db}/_all_docs", params={"include_docs": "true"}).json()
+            existing = cloudant.get_document(db, doc["doc_id"])
+            if existing and existing.get("_rev"):
+                body["_rev"] = existing["_rev"]
+            cloudant.put_document(db, doc["doc_id"], body, accept_conflict=True)
         results = []
-        for row in all_docs.get("rows", []):
-            d = row.get("doc", {})
+        for d in cloudant.all_docs(db):
             if str(d.get("_id", "")).startswith("legacy-audit-") and d.get("type") == "audit":
                 results.append({
-                    "audit_id": int(d["_id"].replace("legacy-audit-", "")),
+                    "audit_id": int(str(d["_id"]).replace("legacy-audit-", "")),
                     "event_type": d.get("eventType"), "entity_id": d.get("entityId"),
                     "member_id": d.get("memberId"), "message": d.get("message"), "created_at": d.get("createdAt"),
                 })

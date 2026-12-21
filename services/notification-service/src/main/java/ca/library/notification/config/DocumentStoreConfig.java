@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
 @Configuration
@@ -27,16 +28,22 @@ public class DocumentStoreConfig {
     DocumentStore cloudantDocumentStore(RestClient.Builder builder, ObjectMapper objectMapper,
                                         @Value("${cloudant.url}") String cloudantUrl,
                                         @Value("${cloudant.auth-header:}") String authHeader,
+                                        @Value("${cloudant.apikey:}") String apiKey,
                                         @Value("${cloudant.bearer-token:}") String bearerToken,
+                                        @Value("${cloudant.iam-token-url:https://iam.cloud.ibm.com/identity/token}") String iamTokenUrl,
                                         @Value("${cloudant.notifications-db:library_notifications}") String notificationsDb,
                                         @Value("${cloudant.audit-db:library_audit}") String auditDb) {
-        if (cloudantUrl == null || cloudantUrl.isBlank()) {
+        if (!StringUtils.hasText(cloudantUrl)) {
             throw new IllegalStateException("CLOUDANT_URL must be set when DOCUMENT_STORE_MODE=cloudant");
         }
-        String header = authHeader == null || authHeader.isBlank() ? "Bearer " + bearerToken : authHeader;
+        CloudantAuthorization authorization = CloudantAuthorization.from(
+                RestClient.builder(), iamTokenUrl, authHeader, apiKey, bearerToken);
         RestClient client = builder.baseUrl(cloudantUrl)
-                .defaultHeader("Authorization", header)
+                .requestInterceptor(new CloudantAuthInterceptor(authorization))
+                .requestInterceptor(new CloudantRetryInterceptor())
                 .build();
-        return new CloudantDocumentRepository(client, objectMapper, notificationsDb, auditDb);
+        CloudantDocumentRepository repository = new CloudantDocumentRepository(client, objectMapper, notificationsDb, auditDb);
+        repository.ensureIndexes();
+        return repository;
     }
 }

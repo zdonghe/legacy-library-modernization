@@ -9,19 +9,29 @@ import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * IBM Cloudant adapter using the Cloudant HTTP document API.
  * Mutable notifications use If-Match + _rev optimistic locking; audit docs are
  * create-only (PUT without an existing _rev; conflicts are reported). Event
  * idempotency markers are stored as processed_event documents in the
- * notifications database. Live Cloudant verification is unverified without
- * credentials; HTTP behaviour is covered by MockRestServiceServer tests.
+ * notifications database. Live IBM Cloudant verification evidence is stored
+ * under docs/evidence/cloudant-*.json; HTTP behaviour is also covered by
+ * MockRestServiceServer tests.
  */
 public class CloudantDocumentRepository implements DocumentStore {
+    private static final Map<String, List<String>> REQUIRED_INDEXES = new LinkedHashMap<>();
+
+    static {
+        REQUIRED_INDEXES.put("notifications-by-type-created-at", List.of("type", "createdAt"));
+        REQUIRED_INDEXES.put("notifications-by-type-member-created-at", List.of("type", "memberId", "createdAt"));
+    }
+
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final String notificationsDb;
@@ -35,9 +45,39 @@ public class CloudantDocumentRepository implements DocumentStore {
         this.auditDb = auditDb;
     }
 
+    /**
+     * Ensures the Cloudant Query indexes used by notification listing exist.
+     * Existing indexes are detected by name, so startup is idempotent.
+     */
+    public void ensureIndexes() {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> indexInfo = restClient.get().uri("/{db}/_index", notificationsDb)
+                .retrieve().body(Map.class);
+        Set<String> existing = new LinkedHashSet<>();
+        if (indexInfo != null && indexInfo.get("indexes") instanceof List<?> indexes) {
+            for (Object item : indexes) {
+                if (item instanceof Map<?, ?> index && index.get("name") instanceof String name) {
+                    existing.add(name);
+                }
+            }
+        }
+        for (Map.Entry<String, List<String>> entry : REQUIRED_INDEXES.entrySet()) {
+            if (existing.contains(entry.getKey())) {
+                continue;
+            }
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("index", Map.of("fields", entry.getValue()));
+            body.put("name", entry.getKey());
+            body.put("type", "json");
+            restClient.post().uri("/{db}/_index", notificationsDb)
+                    .contentType(MediaType.APPLICATION_JSON).body(body)
+                    .retrieve().toBodilessEntity();
+        }
+    }
+
     @Override
     public void putNotification(NotificationDocument doc) {
-        Map<String, Object> body = notificationMap(doc);
+        Map<String, Object> body = notificationMap(doc, false);
         try {
             restClient.put().uri("/{db}/{id}", notificationsDb, doc.id())
                     .contentType(MediaType.APPLICATION_JSON).body(body)
@@ -65,7 +105,7 @@ public class CloudantDocumentRepository implements DocumentStore {
                 .orElseThrow(() -> new DocumentConflictException("Notification not found: " + id));
         Map<String, Object> body = notificationMap(new NotificationDocument(
                 existing.id(), expectedRevision, existing.type(), existing.memberId(), existing.loanId(),
-                existing.eventType(), existing.title(), existing.message(), existing.createdAt(), read));
+                existing.eventType(), existing.title(), existing.message(), existing.createdAt(), read), true);
         try {
             @SuppressWarnings("unchecked")
             Map<String, Object> result = restClient.put().uri("/{db}/{id}", notificationsDb, id)
@@ -123,6 +163,7 @@ public class CloudantDocumentRepository implements DocumentStore {
     @Override
     public void appendAudit(AuditDocument doc) {
         Map<String, Object> body = auditMap(doc);
+        body.remove("_rev");
         try {
             restClient.put().uri("/{db}/{id}", auditDb, doc.id())
                     .contentType(MediaType.APPLICATION_JSON).body(body)
@@ -175,10 +216,10 @@ public class CloudantDocumentRepository implements DocumentStore {
         return "processed-" + consumerGroup + "-" + eventId;
     }
 
-    private static Map<String, Object> notificationMap(NotificationDocument doc) {
+    private static Map<String, Object> notificationMap(NotificationDocument doc, boolean includeRevision) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("_id", doc.id());
-        if (doc.rev() != null) {
+        if (includeRevision && doc.rev() != null) {
             map.put("_rev", doc.rev());
         }
         map.put("type", doc.type());

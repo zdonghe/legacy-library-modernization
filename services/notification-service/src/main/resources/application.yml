@@ -49,7 +49,9 @@ document:
 cloudant:
   url: ${CLOUDANT_URL:}
   auth-header: ${CLOUDANT_AUTH_HEADER:}
+  apikey: ${CLOUDANT_APIKEY:}
   bearer-token: ${CLOUDANT_BEARER_TOKEN:}
+  iam-token-url: ${CLOUDANT_IAM_TOKEN_URL:https://iam.cloud.ibm.com/identity/token}
   notifications-db: ${CLOUDANT_NOTIFICATIONS_DB:library_notifications}
   audit-db: ${CLOUDANT_AUDIT_DB:library_audit}
 kafka:

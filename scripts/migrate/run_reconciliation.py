@@ -8,6 +8,7 @@ are not truncated by the migration itself. Run against clean target tables
 """
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
@@ -19,9 +20,16 @@ EVIDENCE = ROOT / "docs" / "evidence"
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report-prefix", default="data-reconciliation")
+    args = parser.parse_args()
+    prefix = args.report_prefix.strip()
+    if not prefix or "/" in prefix or "\\" in prefix or ".." in prefix:
+        parser.error("--report-prefix must be a simple filename prefix")
     EVIDENCE.mkdir(parents=True, exist_ok=True)
-    run1 = EVIDENCE / "data-reconciliation-run1.json"
-    run2 = EVIDENCE / "data-reconciliation-run2.json"
+    run1 = EVIDENCE / f"{prefix}-run1.json"
+    run2 = EVIDENCE / f"{prefix}-run2.json"
+    out = EVIDENCE / f"{prefix}.json"
     py = sys.executable
     cmd1 = [py, str(ROOT / "scripts" / "migrate" / "migrate.py"), "--reset-legacy", "--report", str(run1)]
     rc1 = subprocess.run(cmd1, cwd=str(ROOT)).returncode
@@ -37,10 +45,11 @@ def main() -> int:
     combined = {
         "generatedBy": "scripts/migrate/run_reconciliation.py",
         "runAtUtc": datetime.now(timezone.utc).isoformat(),
+        "documentStoreMode": r1.get("documentStoreMode", "mongo"),
         "commands": [
             "python scripts/migrate/run_reconciliation.py",
-            "python scripts/migrate/migrate.py --reset-legacy --report docs/evidence/data-reconciliation-run1.json",
-            "python scripts/migrate/migrate.py --report docs/evidence/data-reconciliation-run2.json",
+            "python scripts/migrate/migrate.py --reset-legacy --report docs/evidence/%s-run1.json" % prefix,
+            "python scripts/migrate/migrate.py --report docs/evidence/%s-run2.json" % prefix,
         ],
         "run1": r1,
         "run2": r2,
@@ -48,9 +57,9 @@ def main() -> int:
         "allMatched": r1["allMatched"] and r2["allMatched"],
         "totalMismatches": r1["totalMismatches"] + r2["totalMismatches"],
     }
-    out = EVIDENCE / "data-reconciliation.json"
     out.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(json.dumps({"allMatched": combined["allMatched"], "idempotentRerun": idempotent,
+    print(json.dumps({"documentStoreMode": combined["documentStoreMode"],
+                      "allMatched": combined["allMatched"], "idempotentRerun": idempotent,
                       "totalMismatches": combined["totalMismatches"], "report": str(out)}, indent=2))
     return 0 if combined["allMatched"] and idempotent else 1
 

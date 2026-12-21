@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-REN-008",
+  "category": "renew",
+  "title": "Renew invalid as-of date",
+  "description": "Malformed asOf returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1005,
+        "asOf": "03/15/2020"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

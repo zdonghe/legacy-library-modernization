@@ -1,0 +1,111 @@
+name: CI - Frontend and E2E
+
+on:
+  push:
+    paths:
+      - "frontend/**"
+      - "tests/e2e/**"
+      - "playwright.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ci-frontend.yml"
+  pull_request:
+    paths:
+      - "frontend/**"
+      - "tests/e2e/**"
+      - "playwright.config.ts"
+      - ".github/workflows/ci-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "25"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests + coverage
+        run: npm run test:coverage
+      - name: Build
+        run: npm run build
+      - name: Upload frontend coverage and build
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-artifacts
+          path: |
+            frontend/coverage/coverage-summary.json
+            frontend/dist/
+          if-no-files-found: ignore
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    needs: frontend
+    env:
+      OIDC_ISSUER_URI: http://keycloak:8090/realms/library
+      KEYCLOAK_URL: http://keycloak:8090
+      VITE_OIDC_AUTHORITY: http://keycloak:8090/realms/library
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: library_local_dev_only
+      OTEL_TRACING_SAMPLE_RATE: "0.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "25"
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install root + frontend dependencies
+        run: |
+          npm ci
+          npm ci --legacy-peer-deps --prefix frontend
+          python -m pip install -r services/ai-modernization-service/requirements.txt
+          python -m pip install -r requirements-dev.txt
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Map keycloak hostname and start local stack (Docker Compose)
+        run: |
+          echo "127.0.0.1 keycloak" | sudo tee -a /etc/hosts
+          docker compose up -d --build postgres mongo redpanda keycloak legacy-monolith catalog-service circulation-service fines-service notification-service api-gateway otel-collector
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health >/dev/null && curl -fsS http://keycloak:8090/realms/library >/dev/null; then break; fi
+            sleep 5
+          done
+          curl -fsS http://localhost:8080/actuator/health
+          curl -fsS http://keycloak:8090/realms/library >/dev/null
+      - name: Playwright E2E + axe (non-AI; AI test requires Ollama model pull)
+        run: npx playwright test --config playwright.config.ts --grep-invert '@ai'
+      - name: Collect stack logs
+        if: always()
+        run: docker compose logs --no-color --tail=300 > stack-logs.txt || true
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/playwright-results.json
+            stack-logs.txt
+          if-no-files-found: ignore
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v

@@ -1,0 +1,27 @@
+{
+  "id": "JAVA-OVD-003",
+  "category": "overdue",
+  "title": "Overdue listing before any due date",
+  "description": "As of 2020-02-01 no active loans are overdue.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "overdue.list",
+      "params": {
+        "asOf": "2020-02-01"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "asOf": "2020-02-01",
+          "items": []
+        }
+      }
+    }
+  ]
+}

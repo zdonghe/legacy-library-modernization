@@ -1,0 +1,46 @@
+{
+  "id": "JAVA-RET-007",
+  "category": "return",
+  "title": "Return twice rejected",
+  "description": "First return of loan 1002 succeeds; second returns LOAN_NOT_ACTIVE.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": 1002,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1002,
+          "memberId": 4,
+          "bookId": 7,
+          "bookTitle": "Events and Workflows in Libraries",
+          "checkedOutAt": "2020-03-14",
+          "dueAt": "2020-03-28",
+          "returnedAt": "2020-03-15",
+          "renewalCount": 0,
+          "status": "RETURNED"
+        }
+      }
+    },
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": 1002,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "LOAN_NOT_ACTIVE"
+      }
+    }
+  ]
+}

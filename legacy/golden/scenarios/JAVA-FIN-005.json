@@ -1,0 +1,24 @@
+{
+  "id": "JAVA-FIN-005",
+  "category": "fines",
+  "title": "Import mismatched loan/member reference",
+  "description": "Fine record whose member does not match the loan returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "fines.import",
+      "params": {
+        "finesData": "F0100300007000080100050020200315\n"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

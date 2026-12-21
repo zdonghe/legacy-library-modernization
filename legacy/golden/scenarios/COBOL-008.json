@@ -1,0 +1,42 @@
+{
+  "id": "COBOL-008",
+  "category": "cobol",
+  "title": "Returned overdue record yields zero",
+  "description": "Status R with a past due date yields zero days, zero fine, and no report row.",
+  "targets": [
+    "cobol",
+    "modern"
+  ],
+  "input": {
+    "asOf": "2020-03-15",
+    "records": [
+      {
+        "loanId": 2006,
+        "memberId": 6,
+        "bookId": 6,
+        "dueDate": "2020-01-01",
+        "status": "R"
+      }
+    ]
+  },
+  "command": "COBOL_INPUT=<loans.dat> COBOL_FINES_OUT=<fines.dat> COBOL_REPORT_OUT=<overdue-report.txt> legacy/cobol-fines/bin/finescalc",
+  "expected": {
+    "fines": [
+      {
+        "loanId": 2006,
+        "memberId": 6,
+        "bookId": 6,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-03-15"
+      }
+    ],
+    "summary": {
+      "totalRecords": 1,
+      "overdueRecords": 0,
+      "totalFineCents": 0
+    },
+    "finesDat": "F0200600006000060000000020200315\n",
+    "reportText": "OVERDUE FINE REPORT AS OF 2020-03-15\nLOAN-ID MEMBER-ID BOOK-ID DAYS-OVERDUE FINE-CAD\nTOTAL RECORDS: 00001\nOVERDUE RECORDS: 00000\nTOTAL FINE CENTS: 0000000\n"
+  }
+}

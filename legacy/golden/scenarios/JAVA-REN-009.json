@@ -1,0 +1,35 @@
+{
+  "id": "JAVA-REN-009",
+  "category": "renew",
+  "title": "Renew due today allowed",
+  "description": "Loan 1009 due exactly on asOf is not overdue and can be renewed.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1009,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1009,
+          "memberId": 9,
+          "bookId": 14,
+          "bookTitle": "Discovery Layers Explained",
+          "checkedOutAt": "2020-03-01",
+          "dueAt": "2020-03-29",
+          "returnedAt": null,
+          "renewalCount": 1,
+          "status": "ACTIVE"
+        }
+      }
+    }
+  ]
+}

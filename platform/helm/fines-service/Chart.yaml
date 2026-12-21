@@ -1,0 +1,10 @@
+apiVersion: v2
+name: fines-service
+description: Fines service (COBOL-equivalent fine rules, reconciliation, fines_db)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+dependencies:
+- name: library-chart
+  version: 0.1.0
+  repository: file://../library-chart

@@ -1,0 +1,59 @@
+{
+  "id": "JAVA-FIN-001",
+  "category": "fines",
+  "title": "Import batch fines then idempotent re-import",
+  "description": "Import two fixed-width fine records, then re-import same data: imported 0, skipped 2.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "fines.import",
+      "params": {
+        "finesData": "F0101100010000160010005020200315\nF0101400011000190140070020200315\n"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "imported": 2,
+          "skipped": 0,
+          "items": [
+            {
+              "loanId": 1011,
+              "memberId": 10,
+              "bookId": 16,
+              "daysOverdue": 1,
+              "fineCents": 50,
+              "asOf": "2020-03-15"
+            },
+            {
+              "loanId": 1014,
+              "memberId": 11,
+              "bookId": 19,
+              "daysOverdue": 14,
+              "fineCents": 700,
+              "asOf": "2020-03-15"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "fines.import",
+      "params": {
+        "finesData": "F0101100010000160010005020200315\nF0101400011000190140070020200315\n"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "imported": 0,
+          "skipped": 2,
+          "items": []
+        }
+      }
+    }
+  ]
+}

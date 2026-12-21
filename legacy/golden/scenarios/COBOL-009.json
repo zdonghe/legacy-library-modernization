@@ -1,0 +1,117 @@
+{
+  "id": "COBOL-009",
+  "category": "cobol",
+  "title": "Mixed totals and report formatting",
+  "description": "Six records with varied members, statuses and overdue lengths verify totals and row formatting.",
+  "targets": [
+    "cobol",
+    "modern"
+  ],
+  "input": {
+    "asOf": "2020-06-01",
+    "records": [
+      {
+        "loanId": 2010,
+        "memberId": 10,
+        "bookId": 20,
+        "dueDate": "2020-05-20",
+        "status": "A"
+      },
+      {
+        "loanId": 2011,
+        "memberId": 11,
+        "bookId": 21,
+        "dueDate": "2020-05-01",
+        "status": "A"
+      },
+      {
+        "loanId": 2012,
+        "memberId": 12,
+        "bookId": 22,
+        "dueDate": "2020-06-01",
+        "status": "A"
+      },
+      {
+        "loanId": 2013,
+        "memberId": 13,
+        "bookId": 23,
+        "dueDate": "2020-04-01",
+        "status": "A"
+      },
+      {
+        "loanId": 2014,
+        "memberId": 14,
+        "bookId": 24,
+        "dueDate": "2020-01-01",
+        "status": "R"
+      },
+      {
+        "loanId": 2015,
+        "memberId": 15,
+        "bookId": 25,
+        "dueDate": "2020-05-31",
+        "status": "A"
+      }
+    ]
+  },
+  "command": "COBOL_INPUT=<loans.dat> COBOL_FINES_OUT=<fines.dat> COBOL_REPORT_OUT=<overdue-report.txt> legacy/cobol-fines/bin/finescalc",
+  "expected": {
+    "fines": [
+      {
+        "loanId": 2010,
+        "memberId": 10,
+        "bookId": 20,
+        "daysOverdue": 12,
+        "fineCents": 600,
+        "asOf": "2020-06-01"
+      },
+      {
+        "loanId": 2011,
+        "memberId": 11,
+        "bookId": 21,
+        "daysOverdue": 31,
+        "fineCents": 1550,
+        "asOf": "2020-06-01"
+      },
+      {
+        "loanId": 2012,
+        "memberId": 12,
+        "bookId": 22,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-06-01"
+      },
+      {
+        "loanId": 2013,
+        "memberId": 13,
+        "bookId": 23,
+        "daysOverdue": 61,
+        "fineCents": 2000,
+        "asOf": "2020-06-01"
+      },
+      {
+        "loanId": 2014,
+        "memberId": 14,
+        "bookId": 24,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-06-01"
+      },
+      {
+        "loanId": 2015,
+        "memberId": 15,
+        "bookId": 25,
+        "daysOverdue": 1,
+        "fineCents": 50,
+        "asOf": "2020-06-01"
+      }
+    ],
+    "summary": {
+      "totalRecords": 6,
+      "overdueRecords": 4,
+      "totalFineCents": 4200
+    },
+    "finesDat": "F0201000010000200120060020200601\nF0201100011000210310155020200601\nF0201200012000220000000020200601\nF0201300013000230610200020200601\nF0201400014000240000000020200601\nF0201500015000250010005020200601\n",
+    "reportText": "OVERDUE FINE REPORT AS OF 2020-06-01\nLOAN-ID MEMBER-ID BOOK-ID DAYS-OVERDUE FINE-CAD\nLOAN 02010 MEMBER 00010 BOOK 00020 DAYS 012 FINE CAD    6.00\nLOAN 02011 MEMBER 00011 BOOK 00021 DAYS 031 FINE CAD   15.50\nLOAN 02013 MEMBER 00013 BOOK 00023 DAYS 061 FINE CAD   20.00\nLOAN 02015 MEMBER 00015 BOOK 00025 DAYS 001 FINE CAD    0.50\nTOTAL RECORDS: 00006\nOVERDUE RECORDS: 00004\nTOTAL FINE CENTS: 0004200\n"
+  }
+}

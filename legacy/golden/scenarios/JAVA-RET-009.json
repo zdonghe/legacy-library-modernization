@@ -1,0 +1,35 @@
+{
+  "id": "JAVA-RET-009",
+  "category": "return",
+  "title": "Return with far-future date",
+  "description": "Return loan 1004 with asOf 2030-01-01 to prove calendar independence.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": 1004,
+        "asOf": "2030-01-01"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1004,
+          "memberId": 6,
+          "bookId": 9,
+          "bookTitle": "Preserving Digital Newspapers",
+          "checkedOutAt": "2020-03-14",
+          "dueAt": "2020-03-28",
+          "returnedAt": "2030-01-01",
+          "renewalCount": 0,
+          "status": "RETURNED"
+        }
+      }
+    }
+  ]
+}

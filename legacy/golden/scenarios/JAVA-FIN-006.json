@@ -1,0 +1,49 @@
+{
+  "id": "JAVA-FIN-006",
+  "category": "fines",
+  "title": "List fines filtered by member",
+  "description": "GET fines for member 11 returns the two seeded historical fine rows sorted.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "fines.list",
+      "params": {
+        "memberId": 11,
+        "page": 0,
+        "size": 10
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "loanId": 1013,
+              "memberId": 11,
+              "bookId": 18,
+              "daysOverdue": 36,
+              "fineCents": 1800,
+              "asOf": "2020-03-10"
+            },
+            {
+              "loanId": 1014,
+              "memberId": 11,
+              "bookId": 19,
+              "daysOverdue": 9,
+              "fineCents": 450,
+              "asOf": "2020-03-10"
+            }
+          ],
+          "page": 0,
+          "size": 10,
+          "totalItems": 2,
+          "totalPages": 1
+        }
+      }
+    }
+  ]
+}

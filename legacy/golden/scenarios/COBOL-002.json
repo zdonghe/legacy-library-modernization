@@ -1,0 +1,87 @@
+{
+  "id": "COBOL-002",
+  "category": "cobol",
+  "title": "No overdue loans",
+  "description": "All active loans are due on or after as-of; fines and report totals are zero.",
+  "targets": [
+    "cobol",
+    "modern"
+  ],
+  "input": {
+    "asOf": "2020-03-15",
+    "records": [
+      {
+        "loanId": 1005,
+        "memberId": 7,
+        "bookId": 10,
+        "dueDate": "2020-03-25",
+        "status": "A"
+      },
+      {
+        "loanId": 1006,
+        "memberId": 7,
+        "bookId": 11,
+        "dueDate": "2020-03-29",
+        "status": "A"
+      },
+      {
+        "loanId": 1009,
+        "memberId": 9,
+        "bookId": 14,
+        "dueDate": "2020-03-15",
+        "status": "A"
+      },
+      {
+        "loanId": 1015,
+        "memberId": 11,
+        "bookId": 20,
+        "dueDate": "2020-03-28",
+        "status": "A"
+      }
+    ]
+  },
+  "command": "COBOL_INPUT=<loans.dat> COBOL_FINES_OUT=<fines.dat> COBOL_REPORT_OUT=<overdue-report.txt> legacy/cobol-fines/bin/finescalc",
+  "expected": {
+    "fines": [
+      {
+        "loanId": 1005,
+        "memberId": 7,
+        "bookId": 10,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-03-15"
+      },
+      {
+        "loanId": 1006,
+        "memberId": 7,
+        "bookId": 11,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-03-15"
+      },
+      {
+        "loanId": 1009,
+        "memberId": 9,
+        "bookId": 14,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-03-15"
+      },
+      {
+        "loanId": 1015,
+        "memberId": 11,
+        "bookId": 20,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-03-15"
+      }
+    ],
+    "summary": {
+      "totalRecords": 4,
+      "overdueRecords": 0,
+      "totalFineCents": 0
+    },
+    "finesDat": "F0100500007000100000000020200315\nF0100600007000110000000020200315\nF0100900009000140000000020200315\nF0101500011000200000000020200315\n",
+    "reportText": "OVERDUE FINE REPORT AS OF 2020-03-15\nLOAN-ID MEMBER-ID BOOK-ID DAYS-OVERDUE FINE-CAD\nTOTAL RECORDS: 00004\nOVERDUE RECORDS: 00000\nTOTAL FINE CENTS: 0000000\n"
+  }
+}

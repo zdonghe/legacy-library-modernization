@@ -1,0 +1,24 @@
+{
+  "id": "JAVA-OVD-006",
+  "category": "overdue",
+  "title": "Overdue listing invalid asOf",
+  "description": "Non-ISO asOf returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "overdue.list",
+      "params": {
+        "asOf": "15-03-2020"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

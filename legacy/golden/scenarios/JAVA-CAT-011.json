@@ -1,0 +1,24 @@
+{
+  "id": "JAVA-CAT-011",
+  "category": "catalog",
+  "title": "Get missing book",
+  "description": "GET missing book 999 returns BOOK_NOT_FOUND.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.get",
+      "params": {
+        "bookId": 999
+      },
+      "expect": {
+        "status": 404,
+        "error": "BOOK_NOT_FOUND"
+      }
+    }
+  ]
+}

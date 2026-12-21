@@ -1,0 +1,26 @@
+{
+  "id": "JAVA-CHK-007",
+  "category": "checkout",
+  "title": "Checkout missing member rejected",
+  "description": "Member 999 does not exist; returns MEMBER_NOT_FOUND.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 999,
+        "bookId": 1,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 404,
+        "error": "MEMBER_NOT_FOUND"
+      }
+    }
+  ]
+}

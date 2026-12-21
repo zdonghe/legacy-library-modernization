@@ -1,0 +1,66 @@
+{
+  "id": "JAVA-MEM-006",
+  "category": "member",
+  "title": "List member active loans paginated",
+  "description": "Member 3 active loans page 0 size 3 returns 3 of 5 active loans.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "member.loans",
+      "params": {
+        "memberId": 3,
+        "page": 0,
+        "size": 3
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": 1023,
+              "memberId": 3,
+              "bookId": 28,
+              "bookTitle": "Community Reading Programs",
+              "checkedOutAt": "2020-03-06",
+              "dueAt": "2020-03-20",
+              "returnedAt": null,
+              "renewalCount": 1,
+              "status": "ACTIVE"
+            },
+            {
+              "id": 1024,
+              "memberId": 3,
+              "bookId": 29,
+              "bookTitle": "Metadata Quality Metrics",
+              "checkedOutAt": "2020-03-07",
+              "dueAt": "2020-03-21",
+              "returnedAt": null,
+              "renewalCount": 0,
+              "status": "ACTIVE"
+            },
+            {
+              "id": 1025,
+              "memberId": 3,
+              "bookId": 30,
+              "bookTitle": "Acquisitions in Practice",
+              "checkedOutAt": "2020-03-08",
+              "dueAt": "2020-03-22",
+              "returnedAt": null,
+              "renewalCount": 1,
+              "status": "ACTIVE"
+            }
+          ],
+          "page": 0,
+          "size": 3,
+          "totalItems": 5,
+          "totalPages": 2
+        }
+      }
+    }
+  ]
+}

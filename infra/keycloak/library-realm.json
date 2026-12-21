@@ -1,0 +1,802 @@
+{
+  "realm": "library",
+  "displayName": "Fictional University Library",
+  "displayNameHtml": "<strong>Fictional University Library</strong>",
+  "enabled": true,
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "sslRequired": "none",
+  "accessTokenLifespan": 3600,
+  "ssoSessionIdleTimeout": 28800,
+  "ssoSessionMaxLifespan": 86400,
+  "roles": {
+    "realm": [
+      {
+        "name": "LIBRARIAN",
+        "description": "Fictional library staff role"
+      },
+      {
+        "name": "MEMBER",
+        "description": "Fictional library member role"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "library-web",
+      "name": "Library Web (fictional client)",
+      "description": "Public SPA/PKCE client; direct access grants enabled for local scripts/load tests only.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:4173/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:4173",
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*##http://localhost:4173/*##http://localhost:3000/*",
+        "oauth2.device.authorization.grant.enabled": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "memberId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "memberId",
+            "claim.name": "memberId",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attributes": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "librarian-001",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Fictional",
+      "lastName": "Librarian",
+      "email": "librarian-001@example.test",
+      "realmRoles": [
+        "LIBRARIAN"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-librarian-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-001",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Maya",
+      "lastName": "Member",
+      "email": "member001@example.test",
+      "attributes": {
+        "memberId": [
+          "1"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-002",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Liam",
+      "lastName": "Member",
+      "email": "member002@example.test",
+      "attributes": {
+        "memberId": [
+          "2"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-003",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sofia",
+      "lastName": "Member",
+      "email": "member003@example.test",
+      "attributes": {
+        "memberId": [
+          "3"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-004",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ethan",
+      "lastName": "Member",
+      "email": "member004@example.test",
+      "attributes": {
+        "memberId": [
+          "4"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-005",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Zara",
+      "lastName": "Member",
+      "email": "member005@example.test",
+      "attributes": {
+        "memberId": [
+          "5"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-006",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Noah",
+      "lastName": "Member",
+      "email": "member006@example.test",
+      "attributes": {
+        "memberId": [
+          "6"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-007",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Amara",
+      "lastName": "Member",
+      "email": "member007@example.test",
+      "attributes": {
+        "memberId": [
+          "7"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-008",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Lucas",
+      "lastName": "Member",
+      "email": "member008@example.test",
+      "attributes": {
+        "memberId": [
+          "8"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-009",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Chloe",
+      "lastName": "Member",
+      "email": "member009@example.test",
+      "attributes": {
+        "memberId": [
+          "9"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-010",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Owen",
+      "lastName": "Member",
+      "email": "member010@example.test",
+      "attributes": {
+        "memberId": [
+          "10"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-011",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Priya",
+      "lastName": "Member",
+      "email": "member011@example.test",
+      "attributes": {
+        "memberId": [
+          "11"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-012",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mateo",
+      "lastName": "Member",
+      "email": "member012@example.test",
+      "attributes": {
+        "memberId": [
+          "12"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-013",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Hannah",
+      "lastName": "Member",
+      "email": "member013@example.test",
+      "attributes": {
+        "memberId": [
+          "13"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-014",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Elijah",
+      "lastName": "Member",
+      "email": "member014@example.test",
+      "attributes": {
+        "memberId": [
+          "14"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-015",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Nora",
+      "lastName": "Member",
+      "email": "member015@example.test",
+      "attributes": {
+        "memberId": [
+          "15"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-016",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Caleb",
+      "lastName": "Member",
+      "email": "member016@example.test",
+      "attributes": {
+        "memberId": [
+          "16"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-017",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Leila",
+      "lastName": "Member",
+      "email": "member017@example.test",
+      "attributes": {
+        "memberId": [
+          "17"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-018",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Isaac",
+      "lastName": "Member",
+      "email": "member018@example.test",
+      "attributes": {
+        "memberId": [
+          "18"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-019",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mila",
+      "lastName": "Member",
+      "email": "member019@example.test",
+      "attributes": {
+        "memberId": [
+          "19"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-020",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Jonah",
+      "lastName": "Member",
+      "email": "member020@example.test",
+      "attributes": {
+        "memberId": [
+          "20"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-021",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Aisha",
+      "lastName": "Member",
+      "email": "member021@example.test",
+      "attributes": {
+        "memberId": [
+          "21"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-022",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Theo",
+      "lastName": "Member",
+      "email": "member022@example.test",
+      "attributes": {
+        "memberId": [
+          "22"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-023",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ivy",
+      "lastName": "Member",
+      "email": "member023@example.test",
+      "attributes": {
+        "memberId": [
+          "23"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-024",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Marcus",
+      "lastName": "Member",
+      "email": "member024@example.test",
+      "attributes": {
+        "memberId": [
+          "24"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-025",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Lina",
+      "lastName": "Member",
+      "email": "member025@example.test",
+      "attributes": {
+        "memberId": [
+          "25"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-026",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Omar",
+      "lastName": "Member",
+      "email": "member026@example.test",
+      "attributes": {
+        "memberId": [
+          "26"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-027",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Tessa",
+      "lastName": "Member",
+      "email": "member027@example.test",
+      "attributes": {
+        "memberId": [
+          "27"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-028",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Felix",
+      "lastName": "Member",
+      "email": "member028@example.test",
+      "attributes": {
+        "memberId": [
+          "28"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-029",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ruby",
+      "lastName": "Member",
+      "email": "member029@example.test",
+      "attributes": {
+        "memberId": [
+          "29"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "member-030",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Dylan",
+      "lastName": "Member",
+      "email": "member030@example.test",
+      "attributes": {
+        "memberId": [
+          "30"
+        ]
+      },
+      "realmRoles": [
+        "MEMBER"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "library-member-dev",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

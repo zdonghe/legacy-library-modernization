@@ -1,0 +1,428 @@
+openapi: 3.1.0
+info:
+  title: Fines Service API
+  version: 1.0.0
+  description: >
+    Fine rules matching GnuCOBOL FINESCALC (50 cents per overdue day, capped at
+    2000 cents), fixed-width batch preview/import, loan projection from Kafka,
+    reconciliation and fine-events outbox. Owns fines_db.
+  contact:
+    name: Library Modernization Program (solo proof-of-concept)
+    email: library-modernization@example.test
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:8083
+    description: Local native fines-service
+tags:
+  - name: Fines
+    description: Fine listing, calculation, batch parity, import and reconciliation
+paths:
+  /api/v1/fines:
+    get:
+      operationId: listFines
+      tags: [Fines]
+      summary: List fines with pagination
+      description: Librarian-only list sorted by asOf ascending then loanId ascending, optionally filtered by memberId.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: memberId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Paged fines
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedFinesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/fines/me:
+    get:
+      operationId: listMyFines
+      tags: [Fines]
+      summary: List fines for the authenticated member
+      description: Derives member id from the JWT memberId claim and returns only that member's fines.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Paged fines for caller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedFinesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/fines/reconciliation:
+    get:
+      operationId: reconcileFines
+      tags: [Fines]
+      summary: Reconcile persisted fines against projected overdue loans
+      description: Compares persisted fine rows for asOf with fines recomputed from loan_projection using the COBOL rule.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: asOf
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Reconciliation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconciliationResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/fines/batch-preview:
+    post:
+      operationId: previewBatch
+      tags: [Fines]
+      summary: Preview fixed-width loans.dat through the modern fine rule
+      description: Read-only parity endpoint accepting the exact COBOL loans.dat layout and returning one fine per detail record plus summary totals.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchPreviewRequest"
+      responses:
+        "200":
+          description: Preview result matching FINESCALC output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchPreviewResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/fines/calculate:
+    post:
+      operationId: calculateFines
+      tags: [Fines]
+      summary: Calculate and persist overdue fines from the loan projection
+      description: Computes fines as of asOf (or system clock if omitted) for ACTIVE projected loans due before asOf, persists new rows and emits FineRecorded events. Idempotency-Key required.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalculateFinesRequest"
+      responses:
+        "200":
+          description: Calculation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalculateFinesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /api/v1/fines/import:
+    post:
+      operationId: importFines
+      tags: [Fines]
+      summary: Import fixed-width fines.dat records
+      description: >
+        Parses 32-character fixed-width fine lines, validates loan/member/book against
+        loan_projection, skips duplicate (loanId, asOf), persists new fines and emits
+        FineRecorded events. Transactional; Idempotency-Key required.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportFinesRequest"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportFinesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak OIDC access token with realm_access.roles.
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        maxLength: 128
+  responses:
+    BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Conflict:
+      description: Domain or idempotency conflict (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    FineResponse:
+      type: object
+      additionalProperties: false
+      required: [loanId, memberId, bookId, daysOverdue, fineCents, asOf]
+      properties:
+        loanId:
+          type: integer
+        memberId:
+          type: integer
+        bookId:
+          type: integer
+        daysOverdue:
+          type: integer
+          minimum: 0
+        fineCents:
+          type: integer
+          minimum: 0
+          maximum: 2000
+        asOf:
+          type: string
+          format: date
+    PagedFinesResponse:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FineResponse"
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    BatchPreviewRequest:
+      type: object
+      additionalProperties: false
+      required: [loansData]
+      properties:
+        loansData:
+          type: string
+          description: Full fixed-width loans.dat content (H<YYYYMMDD> header + 25-char D records).
+    BatchSummary:
+      type: object
+      additionalProperties: false
+      required: [totalRecords, overdueRecords, totalFineCents]
+      properties:
+        totalRecords:
+          type: integer
+        overdueRecords:
+          type: integer
+        totalFineCents:
+          type: integer
+    BatchPreviewResponse:
+      type: object
+      additionalProperties: false
+      required: [asOf, fines, summary]
+      properties:
+        asOf:
+          type: string
+          format: date
+        fines:
+          type: array
+          items:
+            $ref: "#/components/schemas/FineResponse"
+        summary:
+          $ref: "#/components/schemas/BatchSummary"
+    CalculateFinesRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        asOf:
+          type: string
+          format: date
+    CalculateFinesResponse:
+      type: object
+      additionalProperties: false
+      required: [asOf, items, calculated, persisted]
+      properties:
+        asOf:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FineResponse"
+        calculated:
+          type: integer
+        persisted:
+          type: integer
+    ImportFinesRequest:
+      type: object
+      additionalProperties: false
+      required: [finesData]
+      properties:
+        finesData:
+          type: string
+          description: Fixed-width fines.dat content (32-char F records).
+    ImportFinesResponse:
+      type: object
+      additionalProperties: false
+      required: [imported, skipped, items]
+      properties:
+        imported:
+          type: integer
+        skipped:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FineResponse"
+    Mismatch:
+      type: object
+      additionalProperties: false
+      required: [computed, persisted]
+      properties:
+        computed:
+          $ref: "#/components/schemas/FineResponse"
+        persisted:
+          $ref: "#/components/schemas/FineResponse"
+    ReconciliationResponse:
+      type: object
+      additionalProperties: false
+      required: [asOf, computedCount, persistedCount, matched, missing, extra, mismatched, totalComputedCents, totalPersistedCents]
+      properties:
+        asOf:
+          type: string
+          format: date
+        computedCount:
+          type: integer
+        persistedCount:
+          type: integer
+        matched:
+          type: boolean
+        missing:
+          type: array
+          items:
+            $ref: "#/components/schemas/FineResponse"
+        extra:
+          type: array
+          items:
+            $ref: "#/components/schemas/FineResponse"
+        mismatched:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mismatch"
+        totalComputedCents:
+          type: integer
+        totalPersistedCents:
+          type: integer
+    ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required: [type, title, status, detail, instance, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string

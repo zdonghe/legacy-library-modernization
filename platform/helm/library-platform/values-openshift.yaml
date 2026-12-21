@@ -1,0 +1,10 @@
+global:
+  imageRegistry: ca-tor.icr.io/library-modernization
+api-gateway:
+  route:
+    enabled: true
+    host: ''
+frontend:
+  route:
+    enabled: true
+    host: ''

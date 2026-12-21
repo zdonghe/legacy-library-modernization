@@ -1,0 +1,26 @@
+{
+  "id": "JAVA-CHK-005",
+  "category": "checkout",
+  "title": "Checkout duplicate active book rejected",
+  "description": "Member 4 already has an active loan for book 6; checkout fails with ALREADY_ACTIVE_LOAN.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 4,
+        "bookId": 6,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "ALREADY_ACTIVE_LOAN"
+      }
+    }
+  ]
+}

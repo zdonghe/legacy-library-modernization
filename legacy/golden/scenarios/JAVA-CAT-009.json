@@ -1,0 +1,27 @@
+{
+  "id": "JAVA-CAT-009",
+  "category": "catalog",
+  "title": "Search invalid size",
+  "description": "size=0 is rejected with VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "Library",
+        "field": "title",
+        "page": 0,
+        "size": 0
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

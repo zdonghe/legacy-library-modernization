@@ -1,0 +1,79 @@
+{
+  "id": "JAVA-CAT-007",
+  "category": "catalog",
+  "title": "Search all empty query",
+  "description": "Empty query with size 5 returns first five books ordered by id.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "",
+        "field": "all",
+        "page": 0,
+        "size": 5
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": 1,
+              "title": "Modernization Patterns for Library Systems",
+              "author": "Avery Chen",
+              "isbn": "9780555010013",
+              "publishedYear": 2021,
+              "copiesTotal": 3,
+              "copiesAvailable": 3
+            },
+            {
+              "id": 2,
+              "title": "Cloud Native Archival Practices",
+              "author": "Priya Raman",
+              "isbn": "9780555010020",
+              "publishedYear": 2022,
+              "copiesTotal": 2,
+              "copiesAvailable": 2
+            },
+            {
+              "id": 3,
+              "title": "The Quiet Catalog",
+              "author": "Morgan Ellis",
+              "isbn": "9780555010037",
+              "publishedYear": 2019,
+              "copiesTotal": 2,
+              "copiesAvailable": 2
+            },
+            {
+              "id": 4,
+              "title": "Data Modeling for Collections",
+              "author": "Avery Chen",
+              "isbn": "9780555010044",
+              "publishedYear": 2020,
+              "copiesTotal": 1,
+              "copiesAvailable": 1
+            },
+            {
+              "id": 5,
+              "title": "Service Design in Academic Libraries",
+              "author": "Jordan Patel",
+              "isbn": "9780555010051",
+              "publishedYear": 2023,
+              "copiesTotal": 4,
+              "copiesAvailable": 4
+            }
+          ],
+          "page": 0,
+          "size": 5,
+          "totalItems": 50,
+          "totalPages": 10
+        }
+      }
+    }
+  ]
+}

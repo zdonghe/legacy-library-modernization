@@ -1,0 +1,295 @@
+# Full local stack for the fictional Library Modernization Program.
+# NOTE: Docker runtime is unavailable in the authoring environment; this file is
+# statically validated but `docker compose up` is UNVERIFIED. Local executed
+# evidence uses the native stack in scripts/dev/stack.py. See docs/runbooks/deployment.md.
+name: library-modernization
+
+x-java-common: &java-common
+  restart: unless-stopped
+  environment: &java-env
+    POSTGRES_USER: ${POSTGRES_USER:-postgres}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-library_local_dev_only}
+    KAFKA_BOOTSTRAP_SERVERS: redpanda:29092
+    MONGO_URI: mongodb://mongo:27017
+    OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:-http://localhost:8090/realms/library}
+    INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-library-internal-dev-token}
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+    OTEL_TRACING_SAMPLE_RATE: ${OTEL_TRACING_SAMPLE_RATE:-1.0}
+    SPRING_PROFILES_ACTIVE: docker
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redpanda:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-library_local_dev_only}
+      POSTGRES_DB: legacy_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/dev/postgres-init.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    image: mongo:7.0.14
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redpanda:
+    image: redpandadata/redpanda:v24.3.6
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=1G
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092,EXTERNAL://localhost:9092
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.0
+    command: ["start-dev", "--import-realm", "--http-port=8090"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-library-keycloak-dev}
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./infra/keycloak/library-realm.json:/opt/keycloak/data/import/library-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8090 && echo -e 'GET /realms/library HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  catalog-service:
+    <<: *java-common
+    build: { context: ., dockerfile: services/catalog-service/Dockerfile }
+    environment:
+      <<: *java-env
+      CATALOG_DB_URL: jdbc:postgresql://postgres:5432/catalog_db
+    ports: ["8081:8081"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  circulation-service:
+    <<: *java-common
+    build: { context: ., dockerfile: services/circulation-service/Dockerfile }
+    environment:
+      <<: *java-env
+      CIRCULATION_DB_URL: jdbc:postgresql://postgres:5432/circulation_db
+      CATALOG_SERVICE_URL: http://catalog-service:8081
+      OUTBOX_PUBLISHER_ENABLED: "true"
+    ports: ["8082:8082"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redpanda: { condition: service_healthy }
+      catalog-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  fines-service:
+    <<: *java-common
+    build: { context: ., dockerfile: services/fines-service/Dockerfile }
+    environment:
+      <<: *java-env
+      FINES_DB_URL: jdbc:postgresql://postgres:5432/fines_db
+      OUTBOX_PUBLISHER_ENABLED: "true"
+      KAFKA_LISTENER_AUTO_STARTUP: "true"
+    ports: ["8083:8083"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  notification-service:
+    <<: *java-common
+    build: { context: ., dockerfile: services/notification-service/Dockerfile }
+    environment:
+      <<: *java-env
+      DOCUMENT_STORE_MODE: ${DOCUMENT_STORE_MODE:-mongo}
+      MONGO_DATABASE: library_notifications
+      MONGO_NOTIFICATIONS_DB: library_notifications
+      MONGO_AUDIT_DB: library_audit
+      CLOUDANT_URL: ${CLOUDANT_URL:-}
+      CLOUDANT_BEARER_TOKEN: ${CLOUDANT_BEARER_TOKEN:-}
+      KAFKA_LISTENER_AUTO_STARTUP: "true"
+      NOTIFICATION_EMAIL_ENABLED: ${NOTIFICATION_EMAIL_ENABLED:-true}
+      SMTP_HOST: mailhog
+      SMTP_PORT: "1025"
+    ports: ["8084:8084"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redpanda: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+      mailhog: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  api-gateway:
+    <<: *java-common
+    build: { context: ., dockerfile: services/api-gateway/Dockerfile }
+    environment:
+      <<: *java-env
+      CATALOG_SERVICE_URL: http://catalog-service:8081
+      CIRCULATION_SERVICE_URL: http://circulation-service:8082
+      FINES_SERVICE_URL: http://fines-service:8083
+      NOTIFICATION_SERVICE_URL: http://notification-service:8084
+      AI_SERVICE_URL: http://ai-modernization-service:8085
+      LEGACY_BASE_URL: http://legacy-monolith:8088
+      STRANGLER_CATALOG_MODE: ${STRANGLER_CATALOG_MODE:-modern}
+      STRANGLER_CIRCULATION_MODE: ${STRANGLER_CIRCULATION_MODE:-modern}
+      STRANGLER_FINES_MODE: ${STRANGLER_FINES_MODE:-modern}
+      GATEWAY_RATE_LIMIT_RPM: ${GATEWAY_RATE_LIMIT_RPM:-6000}
+      GATEWAY_RATE_LIMIT_BURST: ${GATEWAY_RATE_LIMIT_BURST:-600}
+    ports: ["8080:8080"]
+    depends_on:
+      catalog-service: { condition: service_healthy }
+      circulation-service: { condition: service_healthy }
+      fines-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  ai-modernization-service:
+    build: { context: ., dockerfile: services/ai-modernization-service/Dockerfile }
+    environment:
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-granite3.2:2b}
+      WATSONX_URL: ${WATSONX_URL:-https://us-south.ml.cloud.ibm.com}
+      WATSONX_APIKEY: ${WATSONX_APIKEY:-}
+      WATSONX_PROJECT_ID: ${WATSONX_PROJECT_ID:-}
+      WATSONX_MODEL_ID: ${WATSONX_MODEL_ID:-ibm/granite-3-3-8b-instruct}
+      VECTOR_STORE: ${VECTOR_STORE:-faiss-local}
+      AI_DB_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-library_local_dev_only}@postgres:5432/ai_db
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
+    ports: ["8085:8085"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      ollama: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8085/api/v1/ai/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes:
+      - ollama-data:/root/.ollama
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_OIDC_AUTHORITY: ${OIDC_ISSUER_URI:-http://localhost:8090/realms/library}
+        VITE_OIDC_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-library-web}
+        VITE_OTEL_ENABLED: "false"
+    ports: ["5173:8080"]
+    depends_on:
+      api-gateway: { condition: service_healthy }
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./platform/observability/otel-collector.docker.yaml:/etc/otelcol/config.yaml:ro
+      - otel-traces:/var/lib/otel
+    ports: ["4317:4317", "4318:4318", "8889:8889"]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-lifecycle
+    volumes:
+      - ./platform/observability/prometheus.docker.yml:/etc/prometheus/prometheus.yml:ro
+      - ./platform/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-library-grafana-dev}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./platform/observability/grafana/provisioning-compose:/etc/grafana/provisioning:ro
+      - ./platform/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["3000:3000"]
+    depends_on:
+      - prometheus
+
+  legacy-monolith:
+    build:
+      context: .
+      dockerfile: legacy/monolith/Dockerfile
+    environment:
+      LEGACY_MONOLITH_PORT: 8088
+      LEGACY_DB_URL: jdbc:postgresql://postgres:5432/legacy_db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-library_local_dev_only}
+    ports: ["8088:8088"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  mongo-data:
+  prometheus-data:
+  grafana-data:
+  ollama-data:
+  otel-traces:

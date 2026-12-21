@@ -1,0 +1,52 @@
+nameOverride: fines-service
+replicaCount: 1
+image:
+  repository: ghcr.io/your-github-user/library-modernization/fines-service
+  tag: 1.0.0
+  pullPolicy: IfNotPresent
+service:
+  port: 8083
+  targetPort: 8083
+config:
+  FINES_DB_URL: jdbc:postgresql://postgres:5432/fines_db
+  OIDC_ISSUER_URI: http://localhost:8090/realms/library
+  KAFKA_BOOTSTRAP_SERVERS: redpanda:29092
+  OUTBOX_PUBLISHER_ENABLED: 'true'
+  KAFKA_LISTENER_AUTO_STARTUP: 'true'
+secretName: library-secrets
+env: []
+resources:
+  requests:
+    cpu: 200m
+    memory: 448Mi
+  limits:
+    cpu: 1000m
+    memory: 896Mi
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+networkPolicy:
+  enabled: true
+securityContext:
+  readOnlyRootFilesystem: true
+probes:
+  livenessPath: /actuator/health/liveness
+  readinessPath: /actuator/health/readiness
+  startupPath: /actuator/health
+  initialDelaySeconds: 30
+route:
+  enabled: false
+  host: ''
+ingress:
+  enabled: false
+  className: nginx
+  host: library.example.test
+  path: /
+  tls: []
+extraVolumes: []
+extraVolumeMounts: []

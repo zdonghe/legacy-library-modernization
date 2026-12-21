@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://library.example/schemas/event-envelope.schema.json",
+  "title": "Library domain event envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "eventType", "schemaVersion", "occurredAt", "aggregateId", "data"],
+  "properties": {
+    "eventId": {"type": "string", "format": "uuid"},
+    "eventType": {"type": "string", "minLength": 1},
+    "schemaVersion": {"type": "integer", "const": 1},
+    "occurredAt": {"type": "string", "format": "date-time"},
+    "aggregateId": {"type": "string", "minLength": 1},
+    "correlationId": {"type": ["string", "null"]},
+    "data": {"type": "object"}
+  }
+}

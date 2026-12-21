@@ -1,0 +1,48 @@
+{
+  "id": "JAVA-CHK-013",
+  "category": "checkout",
+  "title": "Checkout last copy then reject second borrower",
+  "description": "Book 4 has one copy; member 1 takes it, then member 5 sees BOOK_UNAVAILABLE.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 1,
+        "bookId": 4,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 201,
+        "body": {
+          "id": 1122,
+          "memberId": 1,
+          "bookId": 4,
+          "bookTitle": "Data Modeling for Collections",
+          "checkedOutAt": "2020-03-15",
+          "dueAt": "2020-03-29",
+          "returnedAt": null,
+          "renewalCount": 0,
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 5,
+        "bookId": 4,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "BOOK_UNAVAILABLE"
+      }
+    }
+  ]
+}

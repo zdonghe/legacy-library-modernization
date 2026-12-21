@@ -1,0 +1,26 @@
+{
+  "id": "JAVA-CHK-008",
+  "category": "checkout",
+  "title": "Checkout missing book rejected",
+  "description": "Book 999 does not exist; returns BOOK_NOT_FOUND.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 1,
+        "bookId": 999,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 404,
+        "error": "BOOK_NOT_FOUND"
+      }
+    }
+  ]
+}

@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/eval/generate_eval_tasks.py",
+  "citationLabelNote": "Author-labeled expected source path substrings for a small self-authored sample; not external human annotations.",
+  "totalTasks": 40,
+  "byCapability": {
+    "assessment": 10,
+    "openapi": 10,
+    "java-scaffold": 10,
+    "cobol-fines": 10
+  },
+  "tasks": [
+    {
+      "id": "assessment-01",
+      "capability": "assessment",
+      "component": "catalog",
+      "instructions": "Focus on migration risk and rollback.",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "catalog-service.yaml",
+        "0002-service-decomposition.md"
+      ]
+    },
+    {
+      "id": "assessment-02",
+      "capability": "assessment",
+      "component": "circulation",
+      "instructions": "Emphasize data ownership changes.",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "circulation-service.yaml",
+        "0002-service-decomposition.md",
+        "0004-event-driven-architecture.md"
+      ]
+    },
+    {
+      "id": "assessment-03",
+      "capability": "assessment",
+      "component": "fines",
+      "instructions": "Highlight dependencies on other components.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "legacy-rules.md",
+        "fines-service.yaml",
+        "01_schema.sql",
+        "fine-record.cpy",
+        "loan-record.cpy"
+      ]
+    },
+    {
+      "id": "assessment-04",
+      "capability": "assessment",
+      "component": "cobol-fines",
+      "instructions": "Focus on test and parity coverage.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "assessment-05",
+      "capability": "assessment",
+      "component": "notifications",
+      "instructions": "Note operational risks and monitoring.",
+      "expectedCitationPaths": [
+        "0003-data-ownership-and-cloudant.md",
+        "0004-event-driven-architecture.md",
+        "0001-strangler-facade.md",
+        "notification-service.yaml"
+      ]
+    },
+    {
+      "id": "assessment-06",
+      "capability": "assessment",
+      "component": "catalog",
+      "instructions": "Focus on legacy coupling and strangler cutover.",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "catalog-service.yaml",
+        "0002-service-decomposition.md"
+      ]
+    },
+    {
+      "id": "assessment-07",
+      "capability": "assessment",
+      "component": "circulation",
+      "instructions": "Mention security and access control considerations.",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "circulation-service.yaml",
+        "0002-service-decomposition.md",
+        "0004-event-driven-architecture.md"
+      ]
+    },
+    {
+      "id": "assessment-08",
+      "capability": "assessment",
+      "component": "fines",
+      "instructions": "Emphasize reconciliation and audit evidence.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "legacy-rules.md",
+        "fines-service.yaml",
+        "01_schema.sql",
+        "fine-record.cpy",
+        "loan-record.cpy"
+      ]
+    },
+    {
+      "id": "assessment-09",
+      "capability": "assessment",
+      "component": "cobol-fines",
+      "instructions": "Focus on service decomposition boundaries.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "assessment-10",
+      "capability": "assessment",
+      "component": "notifications",
+      "instructions": "Keep recommendations aligned with the 6R matrix.",
+      "expectedCitationPaths": [
+        "0003-data-ownership-and-cloudant.md",
+        "0004-event-driven-architecture.md",
+        "0001-strangler-facade.md",
+        "notification-service.yaml"
+      ]
+    },
+    {
+      "id": "openapi-01",
+      "capability": "openapi",
+      "component": "catalog",
+      "instructions": "Draft endpoints for catalog with validation and Problem Details errors (1).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "catalog-service.yaml",
+        "0002-service-decomposition.md"
+      ]
+    },
+    {
+      "id": "openapi-02",
+      "capability": "openapi",
+      "component": "circulation",
+      "instructions": "Draft endpoints for circulation with validation and Problem Details errors (2).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "circulation-service.yaml",
+        "0002-service-decomposition.md",
+        "0004-event-driven-architecture.md"
+      ]
+    },
+    {
+      "id": "openapi-03",
+      "capability": "openapi",
+      "component": "fines",
+      "instructions": "Draft endpoints for fines with validation and Problem Details errors (3).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "legacy-rules.md",
+        "fines-service.yaml",
+        "01_schema.sql",
+        "fine-record.cpy",
+        "loan-record.cpy"
+      ]
+    },
+    {
+      "id": "openapi-04",
+      "capability": "openapi",
+      "component": "notifications",
+      "instructions": "Draft endpoints for notifications with validation and Problem Details errors (4).",
+      "expectedCitationPaths": [
+        "0003-data-ownership-and-cloudant.md",
+        "0004-event-driven-architecture.md",
+        "0001-strangler-facade.md",
+        "notification-service.yaml"
+      ]
+    },
+    {
+      "id": "openapi-05",
+      "capability": "openapi",
+      "component": "cobol-fines",
+      "instructions": "Draft endpoints for cobol-fines with validation and Problem Details errors (5).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "openapi-06",
+      "capability": "openapi",
+      "component": "catalog",
+      "instructions": "Draft endpoints for catalog with validation and Problem Details errors (6).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "catalog-service.yaml",
+        "0002-service-decomposition.md"
+      ]
+    },
+    {
+      "id": "openapi-07",
+      "capability": "openapi",
+      "component": "circulation",
+      "instructions": "Draft endpoints for circulation with validation and Problem Details errors (7).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "circulation-service.yaml",
+        "0002-service-decomposition.md",
+        "0004-event-driven-architecture.md"
+      ]
+    },
+    {
+      "id": "openapi-08",
+      "capability": "openapi",
+      "component": "fines",
+      "instructions": "Draft endpoints for fines with validation and Problem Details errors (8).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "legacy-rules.md",
+        "fines-service.yaml",
+        "01_schema.sql",
+        "fine-record.cpy",
+        "loan-record.cpy"
+      ]
+    },
+    {
+      "id": "openapi-09",
+      "capability": "openapi",
+      "component": "notifications",
+      "instructions": "Draft endpoints for notifications with validation and Problem Details errors (9).",
+      "expectedCitationPaths": [
+        "0003-data-ownership-and-cloudant.md",
+        "0004-event-driven-architecture.md",
+        "0001-strangler-facade.md",
+        "notification-service.yaml"
+      ]
+    },
+    {
+      "id": "openapi-10",
+      "capability": "openapi",
+      "component": "cobol-fines",
+      "instructions": "Draft endpoints for cobol-fines with validation and Problem Details errors (10).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "java-scaffold-01",
+      "capability": "java-scaffold",
+      "component": "catalog",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for catalog (1).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "catalog-service.yaml",
+        "0002-service-decomposition.md"
+      ]
+    },
+    {
+      "id": "java-scaffold-02",
+      "capability": "java-scaffold",
+      "component": "circulation",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for circulation (2).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "circulation-service.yaml",
+        "0002-service-decomposition.md",
+        "0004-event-driven-architecture.md"
+      ]
+    },
+    {
+      "id": "java-scaffold-03",
+      "capability": "java-scaffold",
+      "component": "fines",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for fines (3).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "legacy-rules.md",
+        "fines-service.yaml",
+        "01_schema.sql",
+        "fine-record.cpy",
+        "loan-record.cpy"
+      ]
+    },
+    {
+      "id": "java-scaffold-04",
+      "capability": "java-scaffold",
+      "component": "notifications",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for notifications (4).",
+      "expectedCitationPaths": [
+        "0003-data-ownership-and-cloudant.md",
+        "0004-event-driven-architecture.md",
+        "0001-strangler-facade.md",
+        "notification-service.yaml"
+      ]
+    },
+    {
+      "id": "java-scaffold-05",
+      "capability": "java-scaffold",
+      "component": "cobol-fines",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for cobol-fines (5).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "java-scaffold-06",
+      "capability": "java-scaffold",
+      "component": "catalog",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for catalog (6).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "catalog-service.yaml",
+        "0002-service-decomposition.md"
+      ]
+    },
+    {
+      "id": "java-scaffold-07",
+      "capability": "java-scaffold",
+      "component": "circulation",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for circulation (7).",
+      "expectedCitationPaths": [
+        "LegacyApiServlet.java",
+        "legacy-rules.md",
+        "circulation-service.yaml",
+        "0002-service-decomposition.md",
+        "0004-event-driven-architecture.md"
+      ]
+    },
+    {
+      "id": "java-scaffold-08",
+      "capability": "java-scaffold",
+      "component": "fines",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for fines (8).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "legacy-rules.md",
+        "fines-service.yaml",
+        "01_schema.sql",
+        "fine-record.cpy",
+        "loan-record.cpy"
+      ]
+    },
+    {
+      "id": "java-scaffold-09",
+      "capability": "java-scaffold",
+      "component": "notifications",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for notifications (9).",
+      "expectedCitationPaths": [
+        "0003-data-ownership-and-cloudant.md",
+        "0004-event-driven-architecture.md",
+        "0001-strangler-facade.md",
+        "notification-service.yaml"
+      ]
+    },
+    {
+      "id": "java-scaffold-10",
+      "capability": "java-scaffold",
+      "component": "cobol-fines",
+      "instructions": "Draft a Spring Boot controller/service/DTO/test scaffold for cobol-fines (10).",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-01",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 1.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-02",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 2.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-03",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 3.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-04",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 4.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-05",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 5.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-06",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 6.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-07",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 7.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-08",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 8.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-09",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 9.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    },
+    {
+      "id": "cobol-fines-10",
+      "capability": "cobol-fines",
+      "component": "cobol-fines",
+      "instructions": "Explain the COBOL fine rule and draft Java parity code/tests; variant 10.",
+      "expectedCitationPaths": [
+        "FINESCALC.cob",
+        "loan-record.cpy",
+        "fine-record.cpy",
+        "legacy-rules.md",
+        "fines-service.yaml"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+server:
+  port: ${NOTIFICATION_SERVICE_PORT:8084}
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+spring:
+  application:
+    name: notification-service
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017}
+      database: ${MONGO_DATABASE:library_notifications}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8090/realms/library}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+      auto-startup: ${KAFKA_LISTENER_AUTO_STARTUP:true}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail.smtp.connectiontimeout: 2000
+      mail.smtp.timeout: 2000
+      mail.smtp.writetimeout: 2000
+  threads:
+    virtual:
+      enabled: true
+document:
+  store:
+    mode: ${DOCUMENT_STORE_MODE:mongo}
+    mongo:
+      notifications-db: ${MONGO_NOTIFICATIONS_DB:library_notifications}
+      audit-db: ${MONGO_AUDIT_DB:library_audit}
+cloudant:
+  url: ${CLOUDANT_URL:}
+  auth-header: ${CLOUDANT_AUTH_HEADER:}
+  bearer-token: ${CLOUDANT_BEARER_TOKEN:}
+  notifications-db: ${CLOUDANT_NOTIFICATIONS_DB:library_notifications}
+  audit-db: ${CLOUDANT_AUDIT_DB:library_audit}
+kafka:
+  topics:
+    loan-events: ${KAFKA_TOPIC_LOAN_EVENTS:loan-events}
+    fine-events: ${KAFKA_TOPIC_FINE_EVENTS:fine-events}
+    notification-events: ${KAFKA_TOPIC_NOTIFICATION_EVENTS:notification-events}
+    dead-letter: ${KAFKA_TOPIC_DEAD_LETTER:dead-letter-events}
+  consumer:
+    group-id: notification-service
+notification:
+  email:
+    enabled: ${NOTIFICATION_EMAIL_ENABLED:false}
+    to: ${NOTIFICATION_EMAIL_TO:library-notifications@example.test}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    mail:
+      enabled: false
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACING_SAMPLE_RATE:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+  metrics:
+    tags:
+      application: ${spring.application.name}
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{correlationId:-}]"
+  level:
+    root: INFO
+    ca.library: INFO

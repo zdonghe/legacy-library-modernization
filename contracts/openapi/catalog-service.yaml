@@ -1,0 +1,308 @@
+openapi: 3.1.0
+info:
+  title: Catalog Service API
+  version: 1.0.0
+  description: >
+    Book catalog search, lookup and copy availability for the fictional library.
+    Owns catalog_db.books. Internal reserve/release endpoints are used by
+    circulation-service and are not routed through the public gateway.
+  contact:
+    name: Library Modernization Program (solo proof-of-concept)
+    email: library-modernization@example.test
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:8081
+    description: Local native catalog-service
+tags:
+  - name: Catalog
+    description: Public catalog read operations
+  - name: Internal
+    description: Service-to-service copy reservation (internal token required)
+paths:
+  /api/v1/catalog/books:
+    get:
+      operationId: searchBooks
+      tags: [Catalog]
+      summary: Search books with pagination
+      description: Case-insensitive substring search across title, author or ISBN. Results are sorted by bookId ascending.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Search text; empty matches all books.
+          schema:
+            type: string
+            default: ""
+        - name: field
+          in: query
+          required: false
+          description: Field to search.
+          schema:
+            type: string
+            enum: [all, title, author, isbn]
+            default: all
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: Paged catalog search result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedBooksResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/v1/catalog/books/{bookId}:
+    get:
+      operationId: getBook
+      tags: [Catalog]
+      summary: Get a book by id
+      description: Returns full catalog details including copies total and available.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+      responses:
+        "200":
+          description: Book details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/catalog/books/{bookId}/availability:
+    get:
+      operationId: getBookAvailability
+      tags: [Catalog]
+      summary: Get copy availability for a book
+      description: Returns copies available and a boolean availability flag.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+      responses:
+        "200":
+          description: Availability summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookAvailabilityResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /internal/catalog/books/{bookId}:
+    get:
+      operationId: internalGetBook
+      tags: [Internal]
+      summary: Internal read of a book
+      description: Used by circulation-service to validate checkout rules in the documented order.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+        - $ref: "#/components/parameters/InternalToken"
+      responses:
+        "200":
+          description: Book details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookResponse"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /internal/catalog/books/{bookId}/reserve:
+    post:
+      operationId: reserveBookCopy
+      tags: [Internal]
+      summary: Atomically reserve one copy
+      description: Locks the book row, decrements copiesAvailable if positive, or returns 409 BOOK_UNAVAILABLE.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+        - $ref: "#/components/parameters/InternalToken"
+      responses:
+        "200":
+          description: Book after reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookResponse"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: No copy available (BOOK_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /internal/catalog/books/{bookId}/release:
+    post:
+      operationId: releaseBookCopy
+      tags: [Internal]
+      summary: Release one reserved copy
+      description: Increments copiesAvailable, clamped at copiesTotal.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/BookId"
+        - $ref: "#/components/parameters/InternalToken"
+      responses:
+        "200":
+          description: Book after release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookResponse"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak OIDC access token with realm_access.roles.
+  parameters:
+    BookId:
+      name: bookId
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Book identifier
+    InternalToken:
+      name: X-Internal-Token
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Shared local service token (INTERNAL_API_TOKEN).
+  responses:
+    BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Resource not found (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    BookResponse:
+      type: object
+      additionalProperties: false
+      required: [id, title, author, isbn, publishedYear, copiesTotal, copiesAvailable]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        publishedYear:
+          type: integer
+        copiesTotal:
+          type: integer
+          minimum: 1
+        copiesAvailable:
+          type: integer
+          minimum: 0
+    PagedBooksResponse:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookResponse"
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    BookAvailabilityResponse:
+      type: object
+      additionalProperties: false
+      required: [bookId, copiesAvailable, available]
+      properties:
+        bookId:
+          type: integer
+        copiesAvailable:
+          type: integer
+        available:
+          type: boolean
+    ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required: [type, title, status, detail, instance, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          examples: [VALIDATION_ERROR, BOOK_NOT_FOUND, BOOK_UNAVAILABLE, UNAUTHORIZED, FORBIDDEN]
+        errors:
+          type: object
+          additionalProperties:
+            type: string

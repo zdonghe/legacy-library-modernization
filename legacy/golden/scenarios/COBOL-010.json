@@ -1,0 +1,87 @@
+{
+  "id": "COBOL-010",
+  "category": "cobol",
+  "title": "Far-future as-of date with four tiers",
+  "description": "As-of 2030-01-01 proves date determinism for 5, 39, 40 and 92 overdue days.",
+  "targets": [
+    "cobol",
+    "modern"
+  ],
+  "input": {
+    "asOf": "2030-01-01",
+    "records": [
+      {
+        "loanId": 2020,
+        "memberId": 20,
+        "bookId": 30,
+        "dueDate": "2029-12-27",
+        "status": "A"
+      },
+      {
+        "loanId": 2021,
+        "memberId": 21,
+        "bookId": 31,
+        "dueDate": "2029-11-23",
+        "status": "A"
+      },
+      {
+        "loanId": 2022,
+        "memberId": 22,
+        "bookId": 32,
+        "dueDate": "2029-11-22",
+        "status": "A"
+      },
+      {
+        "loanId": 2023,
+        "memberId": 23,
+        "bookId": 33,
+        "dueDate": "2029-10-01",
+        "status": "A"
+      }
+    ]
+  },
+  "command": "COBOL_INPUT=<loans.dat> COBOL_FINES_OUT=<fines.dat> COBOL_REPORT_OUT=<overdue-report.txt> legacy/cobol-fines/bin/finescalc",
+  "expected": {
+    "fines": [
+      {
+        "loanId": 2020,
+        "memberId": 20,
+        "bookId": 30,
+        "daysOverdue": 5,
+        "fineCents": 250,
+        "asOf": "2030-01-01"
+      },
+      {
+        "loanId": 2021,
+        "memberId": 21,
+        "bookId": 31,
+        "daysOverdue": 39,
+        "fineCents": 1950,
+        "asOf": "2030-01-01"
+      },
+      {
+        "loanId": 2022,
+        "memberId": 22,
+        "bookId": 32,
+        "daysOverdue": 40,
+        "fineCents": 2000,
+        "asOf": "2030-01-01"
+      },
+      {
+        "loanId": 2023,
+        "memberId": 23,
+        "bookId": 33,
+        "daysOverdue": 92,
+        "fineCents": 2000,
+        "asOf": "2030-01-01"
+      }
+    ],
+    "summary": {
+      "totalRecords": 4,
+      "overdueRecords": 4,
+      "totalFineCents": 6200
+    },
+    "finesDat": "F0202000020000300050025020300101\nF0202100021000310390195020300101\nF0202200022000320400200020300101\nF0202300023000330920200020300101\n",
+    "reportText": "OVERDUE FINE REPORT AS OF 2030-01-01\nLOAN-ID MEMBER-ID BOOK-ID DAYS-OVERDUE FINE-CAD\nLOAN 02020 MEMBER 00020 BOOK 00030 DAYS 005 FINE CAD    2.50\nLOAN 02021 MEMBER 00021 BOOK 00031 DAYS 039 FINE CAD   19.50\nLOAN 02022 MEMBER 00022 BOOK 00032 DAYS 040 FINE CAD   20.00\nLOAN 02023 MEMBER 00023 BOOK 00033 DAYS 092 FINE CAD   20.00\nTOTAL RECORDS: 00004\nOVERDUE RECORDS: 00004\nTOTAL FINE CENTS: 0006200\n"
+  }
+}

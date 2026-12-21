@@ -1,0 +1,46 @@
+{
+  "id": "JAVA-REN-001",
+  "category": "renew",
+  "title": "Renew once succeeds then second renew rejected",
+  "description": "Loan 1005 renews once (+14 days, count 1), second renew fails RENEWAL_LIMIT_REACHED.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1005,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1005,
+          "memberId": 7,
+          "bookId": 10,
+          "bookTitle": "Metadata for Shared Collections",
+          "checkedOutAt": "2020-03-11",
+          "dueAt": "2020-04-08",
+          "returnedAt": null,
+          "renewalCount": 1,
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1005,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "RENEWAL_LIMIT_REACHED"
+      }
+    }
+  ]
+}

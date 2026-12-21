@@ -1,0 +1,6 @@
+apiVersion: v2
+name: library-chart
+description: Reusable Deployment/Service/ConfigMap/HPA/PDB/NetworkPolicy/Route templates
+type: library
+version: 0.1.0
+appVersion: 1.0.0

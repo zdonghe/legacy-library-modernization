@@ -1,0 +1,35 @@
+{
+  "id": "JAVA-RET-006",
+  "category": "return",
+  "title": "Return overdue active loan allowed",
+  "description": "Overdue active loan 1003 can be returned; status becomes RETURNED.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": 1003,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1003,
+          "memberId": 6,
+          "bookId": 8,
+          "bookTitle": "Reference Desk Reimagined",
+          "checkedOutAt": "2020-02-20",
+          "dueAt": "2020-03-05",
+          "returnedAt": "2020-03-15",
+          "renewalCount": 0,
+          "status": "RETURNED"
+        }
+      }
+    }
+  ]
+}

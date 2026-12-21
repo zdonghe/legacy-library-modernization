@@ -1,0 +1,54 @@
+{
+  "id": "JAVA-CHK-001",
+  "category": "checkout",
+  "title": "Checkout success and availability decrement",
+  "description": "Member 1 checks out available book 1; copy count decrements from 3 to 2.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 1,
+        "bookId": 1,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 201,
+        "body": {
+          "id": 1122,
+          "memberId": 1,
+          "bookId": 1,
+          "bookTitle": "Modernization Patterns for Library Systems",
+          "checkedOutAt": "2020-03-15",
+          "dueAt": "2020-03-29",
+          "returnedAt": null,
+          "renewalCount": 0,
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "op": "catalog.get",
+      "params": {
+        "bookId": 1
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1,
+          "title": "Modernization Patterns for Library Systems",
+          "author": "Avery Chen",
+          "isbn": "9780555010013",
+          "publishedYear": 2021,
+          "copiesTotal": 3,
+          "copiesAvailable": 2
+        }
+      }
+    }
+  ]
+}

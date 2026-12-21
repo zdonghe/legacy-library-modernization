@@ -1,0 +1,64 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+credentials*.json
+
+# Build output
+target/
+**/target/
+dist/
+build/
+node_modules/
+**/node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+coverage/
+**/coverage/
+coverage.xml
+coverage.json
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+playwright-report/
+test-results/
+blob-report/
+.vite/
+
+# Infrastructure state (never commit state or plans containing secrets)
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+**/.terraform/
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Local runtime data
+runtime/
+legacy/cobol-fines/bin/
+.tools/
+*.log
+*.pid
+tmp/
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Generated Helm dependencies
+platform/helm/**/charts/*.tgz
+platform/helm/**/Chart.lock

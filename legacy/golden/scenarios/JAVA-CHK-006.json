@@ -1,0 +1,26 @@
+{
+  "id": "JAVA-CHK-006",
+  "category": "checkout",
+  "title": "Checkout unavailable book rejected",
+  "description": "Book 8 has zero available copies; checkout fails with BOOK_UNAVAILABLE.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 1,
+        "bookId": 8,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "BOOK_UNAVAILABLE"
+      }
+    }
+  ]
+}

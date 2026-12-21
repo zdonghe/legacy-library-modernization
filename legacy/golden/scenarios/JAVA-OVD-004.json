@@ -1,0 +1,516 @@
+{
+  "id": "JAVA-OVD-004",
+  "category": "overdue",
+  "title": "Overdue listing far future",
+  "description": "As of 2020-04-30 all 61 active seed loans are overdue with capped fines.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "overdue.list",
+      "params": {
+        "asOf": "2020-04-30"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "asOf": "2020-04-30",
+          "items": [
+            {
+              "loanId": 1013,
+              "memberId": 11,
+              "bookId": 18,
+              "dueAt": "2020-02-03",
+              "daysOverdue": 87,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1014,
+              "memberId": 11,
+              "bookId": 19,
+              "dueAt": "2020-03-01",
+              "daysOverdue": 60,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1003,
+              "memberId": 6,
+              "bookId": 8,
+              "dueAt": "2020-03-05",
+              "daysOverdue": 56,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1016,
+              "memberId": 12,
+              "bookId": 21,
+              "dueAt": "2020-03-10",
+              "daysOverdue": 51,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1011,
+              "memberId": 10,
+              "bookId": 16,
+              "dueAt": "2020-03-14",
+              "daysOverdue": 47,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1009,
+              "memberId": 9,
+              "bookId": 14,
+              "dueAt": "2020-03-15",
+              "daysOverdue": 46,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1019,
+              "memberId": 2,
+              "bookId": 24,
+              "dueAt": "2020-03-16",
+              "daysOverdue": 45,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1031,
+              "memberId": 14,
+              "bookId": 36,
+              "dueAt": "2020-03-16",
+              "daysOverdue": 45,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1043,
+              "memberId": 19,
+              "bookId": 48,
+              "dueAt": "2020-03-16",
+              "daysOverdue": 45,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1055,
+              "memberId": 25,
+              "bookId": 17,
+              "dueAt": "2020-03-16",
+              "daysOverdue": 45,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1020,
+              "memberId": 2,
+              "bookId": 25,
+              "dueAt": "2020-03-17",
+              "daysOverdue": 44,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1032,
+              "memberId": 14,
+              "bookId": 37,
+              "dueAt": "2020-03-17",
+              "daysOverdue": 44,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1044,
+              "memberId": 19,
+              "bookId": 49,
+              "dueAt": "2020-03-17",
+              "daysOverdue": 44,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1056,
+              "memberId": 25,
+              "bookId": 18,
+              "dueAt": "2020-03-17",
+              "daysOverdue": 44,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1021,
+              "memberId": 2,
+              "bookId": 26,
+              "dueAt": "2020-03-18",
+              "daysOverdue": 43,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1033,
+              "memberId": 14,
+              "bookId": 38,
+              "dueAt": "2020-03-18",
+              "daysOverdue": 43,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1045,
+              "memberId": 20,
+              "bookId": 50,
+              "dueAt": "2020-03-18",
+              "daysOverdue": 43,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1057,
+              "memberId": 26,
+              "bookId": 19,
+              "dueAt": "2020-03-18",
+              "daysOverdue": 43,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1022,
+              "memberId": 2,
+              "bookId": 27,
+              "dueAt": "2020-03-19",
+              "daysOverdue": 42,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1034,
+              "memberId": 15,
+              "bookId": 39,
+              "dueAt": "2020-03-19",
+              "daysOverdue": 42,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1046,
+              "memberId": 20,
+              "bookId": 8,
+              "dueAt": "2020-03-19",
+              "daysOverdue": 42,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1058,
+              "memberId": 27,
+              "bookId": 20,
+              "dueAt": "2020-03-19",
+              "daysOverdue": 42,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1023,
+              "memberId": 3,
+              "bookId": 28,
+              "dueAt": "2020-03-20",
+              "daysOverdue": 41,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1035,
+              "memberId": 15,
+              "bookId": 40,
+              "dueAt": "2020-03-20",
+              "daysOverdue": 41,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1047,
+              "memberId": 21,
+              "bookId": 9,
+              "dueAt": "2020-03-20",
+              "daysOverdue": 41,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1059,
+              "memberId": 28,
+              "bookId": 21,
+              "dueAt": "2020-03-20",
+              "daysOverdue": 41,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1024,
+              "memberId": 3,
+              "bookId": 29,
+              "dueAt": "2020-03-21",
+              "daysOverdue": 40,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1036,
+              "memberId": 15,
+              "bookId": 41,
+              "dueAt": "2020-03-21",
+              "daysOverdue": 40,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1048,
+              "memberId": 21,
+              "bookId": 10,
+              "dueAt": "2020-03-21",
+              "daysOverdue": 40,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1060,
+              "memberId": 29,
+              "bookId": 22,
+              "dueAt": "2020-03-21",
+              "daysOverdue": 40,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1025,
+              "memberId": 3,
+              "bookId": 30,
+              "dueAt": "2020-03-22",
+              "daysOverdue": 39,
+              "fineCents": 1950
+            },
+            {
+              "loanId": 1037,
+              "memberId": 16,
+              "bookId": 42,
+              "dueAt": "2020-03-22",
+              "daysOverdue": 39,
+              "fineCents": 1950
+            },
+            {
+              "loanId": 1049,
+              "memberId": 22,
+              "bookId": 11,
+              "dueAt": "2020-03-22",
+              "daysOverdue": 39,
+              "fineCents": 1950
+            },
+            {
+              "loanId": 1061,
+              "memberId": 30,
+              "bookId": 23,
+              "dueAt": "2020-03-22",
+              "daysOverdue": 39,
+              "fineCents": 1950
+            },
+            {
+              "loanId": 1026,
+              "memberId": 3,
+              "bookId": 31,
+              "dueAt": "2020-03-24",
+              "daysOverdue": 37,
+              "fineCents": 1850
+            },
+            {
+              "loanId": 1038,
+              "memberId": 16,
+              "bookId": 43,
+              "dueAt": "2020-03-24",
+              "daysOverdue": 37,
+              "fineCents": 1850
+            },
+            {
+              "loanId": 1050,
+              "memberId": 22,
+              "bookId": 12,
+              "dueAt": "2020-03-24",
+              "daysOverdue": 37,
+              "fineCents": 1850
+            },
+            {
+              "loanId": 1005,
+              "memberId": 7,
+              "bookId": 10,
+              "dueAt": "2020-03-25",
+              "daysOverdue": 36,
+              "fineCents": 1800
+            },
+            {
+              "loanId": 1007,
+              "memberId": 8,
+              "bookId": 12,
+              "dueAt": "2020-03-25",
+              "daysOverdue": 36,
+              "fineCents": 1800
+            },
+            {
+              "loanId": 1012,
+              "memberId": 10,
+              "bookId": 17,
+              "dueAt": "2020-03-25",
+              "daysOverdue": 36,
+              "fineCents": 1800
+            },
+            {
+              "loanId": 1027,
+              "memberId": 3,
+              "bookId": 32,
+              "dueAt": "2020-03-25",
+              "daysOverdue": 36,
+              "fineCents": 1800
+            },
+            {
+              "loanId": 1039,
+              "memberId": 17,
+              "bookId": 44,
+              "dueAt": "2020-03-25",
+              "daysOverdue": 36,
+              "fineCents": 1800
+            },
+            {
+              "loanId": 1051,
+              "memberId": 23,
+              "bookId": 13,
+              "dueAt": "2020-03-25",
+              "daysOverdue": 36,
+              "fineCents": 1800
+            },
+            {
+              "loanId": 1010,
+              "memberId": 9,
+              "bookId": 15,
+              "dueAt": "2020-03-26",
+              "daysOverdue": 35,
+              "fineCents": 1750
+            },
+            {
+              "loanId": 1018,
+              "memberId": 12,
+              "bookId": 23,
+              "dueAt": "2020-03-26",
+              "daysOverdue": 35,
+              "fineCents": 1750
+            },
+            {
+              "loanId": 1028,
+              "memberId": 13,
+              "bookId": 33,
+              "dueAt": "2020-03-26",
+              "daysOverdue": 35,
+              "fineCents": 1750
+            },
+            {
+              "loanId": 1040,
+              "memberId": 17,
+              "bookId": 45,
+              "dueAt": "2020-03-26",
+              "daysOverdue": 35,
+              "fineCents": 1750
+            },
+            {
+              "loanId": 1052,
+              "memberId": 23,
+              "bookId": 14,
+              "dueAt": "2020-03-26",
+              "daysOverdue": 35,
+              "fineCents": 1750
+            },
+            {
+              "loanId": 1008,
+              "memberId": 8,
+              "bookId": 13,
+              "dueAt": "2020-03-27",
+              "daysOverdue": 34,
+              "fineCents": 1700
+            },
+            {
+              "loanId": 1017,
+              "memberId": 12,
+              "bookId": 22,
+              "dueAt": "2020-03-27",
+              "daysOverdue": 34,
+              "fineCents": 1700
+            },
+            {
+              "loanId": 1029,
+              "memberId": 13,
+              "bookId": 34,
+              "dueAt": "2020-03-27",
+              "daysOverdue": 34,
+              "fineCents": 1700
+            },
+            {
+              "loanId": 1041,
+              "memberId": 18,
+              "bookId": 46,
+              "dueAt": "2020-03-27",
+              "daysOverdue": 34,
+              "fineCents": 1700
+            },
+            {
+              "loanId": 1053,
+              "memberId": 24,
+              "bookId": 15,
+              "dueAt": "2020-03-27",
+              "daysOverdue": 34,
+              "fineCents": 1700
+            },
+            {
+              "loanId": 1002,
+              "memberId": 4,
+              "bookId": 7,
+              "dueAt": "2020-03-28",
+              "daysOverdue": 33,
+              "fineCents": 1650
+            },
+            {
+              "loanId": 1004,
+              "memberId": 6,
+              "bookId": 9,
+              "dueAt": "2020-03-28",
+              "daysOverdue": 33,
+              "fineCents": 1650
+            },
+            {
+              "loanId": 1015,
+              "memberId": 11,
+              "bookId": 20,
+              "dueAt": "2020-03-28",
+              "daysOverdue": 33,
+              "fineCents": 1650
+            },
+            {
+              "loanId": 1001,
+              "memberId": 4,
+              "bookId": 6,
+              "dueAt": "2020-03-29",
+              "daysOverdue": 32,
+              "fineCents": 1600
+            },
+            {
+              "loanId": 1006,
+              "memberId": 7,
+              "bookId": 11,
+              "dueAt": "2020-03-29",
+              "daysOverdue": 32,
+              "fineCents": 1600
+            },
+            {
+              "loanId": 1030,
+              "memberId": 13,
+              "bookId": 35,
+              "dueAt": "2020-03-29",
+              "daysOverdue": 32,
+              "fineCents": 1600
+            },
+            {
+              "loanId": 1042,
+              "memberId": 18,
+              "bookId": 47,
+              "dueAt": "2020-03-29",
+              "daysOverdue": 32,
+              "fineCents": 1600
+            },
+            {
+              "loanId": 1054,
+              "memberId": 24,
+              "bookId": 16,
+              "dueAt": "2020-03-29",
+              "daysOverdue": 32,
+              "fineCents": 1600
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

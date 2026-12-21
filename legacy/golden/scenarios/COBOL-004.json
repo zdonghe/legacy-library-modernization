@@ -1,0 +1,42 @@
+{
+  "id": "COBOL-004",
+  "category": "cobol",
+  "title": "One day overdue",
+  "description": "Boundary: dueDate one day before asOf yields 1 day and 50 cents.",
+  "targets": [
+    "cobol",
+    "modern"
+  ],
+  "input": {
+    "asOf": "2020-03-21",
+    "records": [
+      {
+        "loanId": 2002,
+        "memberId": 2,
+        "bookId": 2,
+        "dueDate": "2020-03-20",
+        "status": "A"
+      }
+    ]
+  },
+  "command": "COBOL_INPUT=<loans.dat> COBOL_FINES_OUT=<fines.dat> COBOL_REPORT_OUT=<overdue-report.txt> legacy/cobol-fines/bin/finescalc",
+  "expected": {
+    "fines": [
+      {
+        "loanId": 2002,
+        "memberId": 2,
+        "bookId": 2,
+        "daysOverdue": 1,
+        "fineCents": 50,
+        "asOf": "2020-03-21"
+      }
+    ],
+    "summary": {
+      "totalRecords": 1,
+      "overdueRecords": 1,
+      "totalFineCents": 50
+    },
+    "finesDat": "F0200200002000020010005020200321\n",
+    "reportText": "OVERDUE FINE REPORT AS OF 2020-03-21\nLOAN-ID MEMBER-ID BOOK-ID DAYS-OVERDUE FINE-CAD\nLOAN 02002 MEMBER 00002 BOOK 00002 DAYS 001 FINE CAD    0.50\nTOTAL RECORDS: 00001\nOVERDUE RECORDS: 00001\nTOTAL FINE CENTS: 0000050\n"
+  }
+}

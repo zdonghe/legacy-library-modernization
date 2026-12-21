@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-REN-011",
+  "category": "renew",
+  "title": "Renew one day overdue boundary",
+  "description": "Loan 1003 due 2020-03-05 is overdue on 2020-03-06 and fails LOAN_OVERDUE.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1003,
+        "asOf": "2020-03-06"
+      },
+      "expect": {
+        "status": 409,
+        "error": "LOAN_OVERDUE"
+      }
+    }
+  ]
+}

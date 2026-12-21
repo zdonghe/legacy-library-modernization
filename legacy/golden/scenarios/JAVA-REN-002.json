@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-REN-002",
+  "category": "renew",
+  "title": "Renew already renewed loan rejected",
+  "description": "Loan 1007 has renewalCount=1 and fails with RENEWAL_LIMIT_REACHED.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1007,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "RENEWAL_LIMIT_REACHED"
+      }
+    }
+  ]
+}

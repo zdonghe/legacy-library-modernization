@@ -1,0 +1,85 @@
+groups:
+  - name: library-slos
+    rules:
+      - alert: GatewayHighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{application="api-gateway",status=~"5.."}[2m]))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count{application="api-gateway"}[2m])), 1)
+          > 0.02
+        for: 1m
+        labels:
+          severity: critical
+          slo: gateway_availability
+        annotations:
+          summary: "Gateway 5xx error rate above 2% over 2 minutes"
+          description: "Error budget burn on gateway availability SLO (99.9%). Follow docs/runbooks/incident.md and consider strangler rollback."
+          runbook: "docs/runbooks/incident.md"
+
+      - alert: CatalogSearchLatencyHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_server_requests_seconds_bucket{application="catalog-service"}[2m]))
+          ) > 0.25
+        for: 2m
+        labels:
+          severity: warning
+          slo: catalog_search_latency
+        annotations:
+          summary: "Catalog service p95 latency above 250 ms"
+          description: "Catalog search latency SLO breached for 2 minutes. Check DB pool, GC and load."
+          runbook: "docs/runbooks/incident.md"
+
+      - alert: CirculationLatencyHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_server_requests_seconds_bucket{application="circulation-service"}[2m]))
+          ) > 0.4
+        for: 2m
+        labels:
+          severity: warning
+          slo: circulation_mutation_latency
+        annotations:
+          summary: "Circulation service p95 latency above 400 ms"
+          description: "Circulation latency SLO breached. Check catalog-service dependency and PostgreSQL connections."
+          runbook: "docs/runbooks/incident.md"
+
+      - alert: CheckoutFailureRateHigh
+        expr: |
+          sum(rate(http_server_requests_seconds_count{application="circulation-service",uri=~".*checkout.*",status=~"5.."}[2m]))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count{application="circulation-service",uri=~".*checkout.*"}[2m])), 1)
+          > 0.005
+        for: 2m
+        labels:
+          severity: critical
+          slo: checkout_success_rate
+        annotations:
+          summary: "Checkout 5xx failure rate above 0.5%"
+          description: "Checkout success SLO burn; investigate catalog reservation compensation and outbox publishing."
+          runbook: "docs/runbooks/incident.md"
+
+      - alert: KafkaConsumerLagHigh
+        expr: |
+          max(kafka_consumer_fetch_manager_records_lag_max{application=~"fines-service|notification-service"}) > 100
+        for: 5m
+        labels:
+          severity: warning
+          slo: kafka_consumer_lag
+        annotations:
+          summary: "Kafka consumer lag above 100 messages for 5 minutes"
+          description: "Event consumers are falling behind or broker is impaired. Check Kafka health and consumer logs."
+          runbook: "docs/runbooks/incident.md"
+
+      - alert: PodRestartLoop
+        expr: increase(kube_pod_container_status_restarts_total{namespace="library-modernization"}[10m]) > 2
+        for: 5m
+        labels:
+          severity: critical
+          slo: service_availability
+        annotations:
+          summary: "Pod restarted more than twice in 10 minutes"
+          description: "Check pod events, probes, resource limits and OOMKilled status in OpenShift."
+          runbook: "docs/runbooks/incident.md"

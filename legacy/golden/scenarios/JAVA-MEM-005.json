@@ -1,0 +1,24 @@
+{
+  "id": "JAVA-MEM-005",
+  "category": "member",
+  "title": "Get member with non-numeric id",
+  "description": "Non-integer member id returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "member.get",
+      "params": {
+        "memberId": "abc"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-REN-012",
+  "category": "renew",
+  "title": "Renew on due date with renewal limit already used",
+  "description": "Loan 1007 is due on 2020-03-25, not overdue, but renewalCount=1 so RENEWAL_LIMIT_REACHED.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1007,
+        "asOf": "2020-03-25"
+      },
+      "expect": {
+        "status": 409,
+        "error": "RENEWAL_LIMIT_REACHED"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "JAVA-CAT-008",
+  "category": "catalog",
+  "title": "Search invalid field",
+  "description": "Unsupported field is rejected with VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "Library",
+        "field": "publisher",
+        "page": 0,
+        "size": 10
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

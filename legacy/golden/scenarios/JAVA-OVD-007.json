@@ -1,0 +1,81 @@
+{
+  "id": "JAVA-OVD-007",
+  "category": "overdue",
+  "title": "Overdue listing excludes returned loan",
+  "description": "After loan 1003 is returned, the canonical overdue list no longer includes it.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": 1003,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1003,
+          "memberId": 6,
+          "bookId": 8,
+          "bookTitle": "Reference Desk Reimagined",
+          "checkedOutAt": "2020-02-20",
+          "dueAt": "2020-03-05",
+          "returnedAt": "2020-03-15",
+          "renewalCount": 0,
+          "status": "RETURNED"
+        }
+      }
+    },
+    {
+      "op": "overdue.list",
+      "params": {
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "asOf": "2020-03-15",
+          "items": [
+            {
+              "loanId": 1013,
+              "memberId": 11,
+              "bookId": 18,
+              "dueAt": "2020-02-03",
+              "daysOverdue": 41,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1014,
+              "memberId": 11,
+              "bookId": 19,
+              "dueAt": "2020-03-01",
+              "daysOverdue": 14,
+              "fineCents": 700
+            },
+            {
+              "loanId": 1016,
+              "memberId": 12,
+              "bookId": 21,
+              "dueAt": "2020-03-10",
+              "daysOverdue": 5,
+              "fineCents": 250
+            },
+            {
+              "loanId": 1011,
+              "memberId": 10,
+              "bookId": 16,
+              "dueAt": "2020-03-14",
+              "daysOverdue": 1,
+              "fineCents": 50
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

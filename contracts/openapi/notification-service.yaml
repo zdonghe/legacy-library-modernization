@@ -1,0 +1,244 @@
+openapi: 3.1.0
+info:
+  title: Notification Service API
+  version: 1.0.0
+  description: >
+    Notification history and read-state API backed by IBM Cloudant (local
+    fallback MongoDB). Consumes loan-events and fine-events idempotently and
+    stores immutable audit documents plus notification documents with _rev
+    optimistic locking.
+  contact:
+    name: Library Modernization Program (solo proof-of-concept)
+    email: library-modernization@example.test
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:8084
+    description: Local native notification-service
+tags:
+  - name: Notifications
+    description: Notification history and read-state management
+paths:
+  /api/v1/notifications:
+    get:
+      operationId: listAllNotifications
+      tags: [Notifications]
+      summary: List notifications with optional member filter
+      description: Librarian-only notification history sorted newest first.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: memberId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Paged notifications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedNotificationsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/notifications/me:
+    get:
+      operationId: listMyNotifications
+      tags: [Notifications]
+      summary: List notifications for the authenticated member
+      description: Derives member id from JWT memberId claim; returns only that member's notifications.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Paged notifications for caller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedNotificationsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/notifications/{id}/read:
+    patch:
+      operationId: updateNotificationReadState
+      tags: [Notifications]
+      summary: Update read flag using _rev optimistic locking
+      description: Librarians may update any notification; members may update only their own. A stale revision returns 409 REVISION_CONFLICT.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Notification document id (notif-<eventId>)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkReadRequest"
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Stale _rev revision (REVISION_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak OIDC access token with realm_access.roles.
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+  responses:
+    BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Notification not found (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    NotificationResponse:
+      type: object
+      additionalProperties: false
+      required: [id, revision, memberId, loanId, eventType, title, message, createdAt, read]
+      properties:
+        id:
+          type: string
+        revision:
+          type: string
+          description: Current document _rev used for optimistic locking on read-state updates.
+        memberId:
+          type: integer
+        loanId:
+          type: integer
+        eventType:
+          type: string
+          examples: [LoanCheckedOut, LoanReturned, LoanRenewed, FineRecorded]
+        title:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+    PagedNotificationsResponse:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationResponse"
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    MarkReadRequest:
+      type: object
+      additionalProperties: false
+      required: [read, revision]
+      properties:
+        read:
+          type: boolean
+        revision:
+          type: string
+          description: Expected current _rev value for optimistic locking.
+          examples: ["1-cloudant"]
+    ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required: [type, title, status, detail, instance, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string

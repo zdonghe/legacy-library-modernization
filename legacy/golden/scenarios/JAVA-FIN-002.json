@@ -1,0 +1,37 @@
+{
+  "id": "JAVA-FIN-002",
+  "category": "fines",
+  "title": "Import zero fine for non-overdue loan",
+  "description": "Fixed-width zero fine record for non-overdue active loan is accepted.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "fines.import",
+      "params": {
+        "finesData": "F0100900009000140000000020200315\n"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "imported": 1,
+          "skipped": 0,
+          "items": [
+            {
+              "loanId": 1009,
+              "memberId": 9,
+              "bookId": 14,
+              "daysOverdue": 0,
+              "fineCents": 0,
+              "asOf": "2020-03-15"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

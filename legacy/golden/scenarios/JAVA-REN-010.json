@@ -1,0 +1,35 @@
+{
+  "id": "JAVA-REN-010",
+  "category": "renew",
+  "title": "Renew one day before due allowed",
+  "description": "Loan 1006 due 2020-03-29 renews on 2020-03-28 to 2020-04-12.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1006,
+        "asOf": "2020-03-28"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1006,
+          "memberId": 7,
+          "bookId": 11,
+          "bookTitle": "The Reading Room Ledger",
+          "checkedOutAt": "2020-03-15",
+          "dueAt": "2020-04-12",
+          "returnedAt": null,
+          "renewalCount": 1,
+          "status": "ACTIVE"
+        }
+      }
+    }
+  ]
+}

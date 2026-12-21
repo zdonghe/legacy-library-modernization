@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://library.example/schemas/fine-event.schema.json",
+  "title": "Fine event (fine-events topic)",
+  "allOf": [
+    {"$ref": "event-envelope.schema.json"},
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {"type": "string", "enum": ["FineRecorded", "FineImported"]},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fine"],
+          "properties": {
+            "fine": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["loanId", "memberId", "bookId", "daysOverdue", "fineCents", "asOf"],
+              "properties": {
+                "loanId": {"type": "integer", "minimum": 1},
+                "memberId": {"type": "integer", "minimum": 1},
+                "bookId": {"type": "integer", "minimum": 1},
+                "daysOverdue": {"type": "integer", "minimum": 0},
+                "fineCents": {"type": "integer", "minimum": 0, "maximum": 2000},
+                "asOf": {"type": "string", "format": "date"}
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

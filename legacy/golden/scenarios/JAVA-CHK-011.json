@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-CHK-011",
+  "category": "checkout",
+  "title": "Checkout missing bookId",
+  "description": "Missing bookId returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 1,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

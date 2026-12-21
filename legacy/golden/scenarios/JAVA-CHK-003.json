@@ -1,0 +1,48 @@
+{
+  "id": "JAVA-CHK-003",
+  "category": "checkout",
+  "title": "Checkout at four active then limit reached",
+  "description": "Member 2 at four active loans can check out one book, then the next checkout hits LOAN_LIMIT_REACHED.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 2,
+        "bookId": 1,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 201,
+        "body": {
+          "id": 1122,
+          "memberId": 2,
+          "bookId": 1,
+          "bookTitle": "Modernization Patterns for Library Systems",
+          "checkedOutAt": "2020-03-15",
+          "dueAt": "2020-03-29",
+          "returnedAt": null,
+          "renewalCount": 0,
+          "status": "ACTIVE"
+        }
+      }
+    },
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 2,
+        "bookId": 2,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "LOAN_LIMIT_REACHED"
+      }
+    }
+  ]
+}

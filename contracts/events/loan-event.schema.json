@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://library.example/schemas/loan-event.schema.json",
+  "title": "Loan event (loan-events topic)",
+  "allOf": [
+    {"$ref": "event-envelope.schema.json"},
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {"type": "string", "enum": ["LoanCheckedOut", "LoanReturned", "LoanRenewed"]},
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["loan"],
+          "properties": {
+            "loan": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "memberId", "bookId", "bookTitle", "checkedOutAt", "dueAt", "returnedAt", "renewalCount", "status"],
+              "properties": {
+                "id": {"type": "integer", "minimum": 1},
+                "memberId": {"type": "integer", "minimum": 1},
+                "bookId": {"type": "integer", "minimum": 1},
+                "bookTitle": {"type": "string", "minLength": 1},
+                "checkedOutAt": {"type": "string", "format": "date"},
+                "dueAt": {"type": "string", "format": "date"},
+                "returnedAt": {"type": ["string", "null"], "format": "date"},
+                "renewalCount": {"type": "integer", "minimum": 0, "maximum": 1},
+                "status": {"type": "string", "enum": ["ACTIVE", "RETURNED"]}
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

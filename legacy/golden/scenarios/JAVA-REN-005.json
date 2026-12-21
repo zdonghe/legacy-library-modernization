@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-REN-005",
+  "category": "renew",
+  "title": "Renew returned loan rejected",
+  "description": "Returned loan 1062 fails with LOAN_NOT_ACTIVE.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1062,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "LOAN_NOT_ACTIVE"
+      }
+    }
+  ]
+}

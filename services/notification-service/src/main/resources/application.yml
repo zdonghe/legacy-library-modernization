@@ -7,10 +7,9 @@ server:
 spring:
   application:
     name: notification-service
-  data:
-    mongodb:
-      uri: ${MONGO_URI:mongodb://localhost:27017}
-      database: ${MONGO_DATABASE:library_notifications}
+  mongodb:
+    uri: ${MONGO_URI:mongodb://localhost:27017}
+    database: ${MONGO_DATABASE:library_notifications}
   security:
     oauth2:
       resourceserver:

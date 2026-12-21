@@ -19,7 +19,7 @@ exporters:
   debug:
     verbosity: basic
   file:
-    path: /var/lib/otel/traces.json
+    path: /tmp/traces.json
   prometheus:
     endpoint: 0.0.0.0:8889
     namespace: otelcol

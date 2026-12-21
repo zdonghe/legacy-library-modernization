@@ -1,0 +1,43 @@
+{
+  "id": "JAVA-CAT-001",
+  "category": "catalog",
+  "title": "Search title for Modernization",
+  "description": "Case-insensitive title search returns the single matching book with availability.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "Modernization",
+        "field": "title",
+        "page": 0,
+        "size": 10
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": 1,
+              "title": "Modernization Patterns for Library Systems",
+              "author": "Avery Chen",
+              "isbn": "9780555010013",
+              "publishedYear": 2021,
+              "copiesTotal": 3,
+              "copiesAvailable": 3
+            }
+          ],
+          "page": 0,
+          "size": 10,
+          "totalItems": 1,
+          "totalPages": 1
+        }
+      }
+    }
+  ]
+}

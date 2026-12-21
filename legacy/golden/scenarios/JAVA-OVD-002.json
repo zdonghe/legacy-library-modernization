@@ -1,0 +1,52 @@
+{
+  "id": "JAVA-OVD-002",
+  "category": "overdue",
+  "title": "Overdue listing earlier as-of",
+  "description": "Overdue list on 2020-03-10 includes 3 loans with expected capped fine.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "overdue.list",
+      "params": {
+        "asOf": "2020-03-10"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "asOf": "2020-03-10",
+          "items": [
+            {
+              "loanId": 1013,
+              "memberId": 11,
+              "bookId": 18,
+              "dueAt": "2020-02-03",
+              "daysOverdue": 36,
+              "fineCents": 1800
+            },
+            {
+              "loanId": 1014,
+              "memberId": 11,
+              "bookId": 19,
+              "dueAt": "2020-03-01",
+              "daysOverdue": 9,
+              "fineCents": 450
+            },
+            {
+              "loanId": 1003,
+              "memberId": 6,
+              "bookId": 8,
+              "dueAt": "2020-03-05",
+              "daysOverdue": 5,
+              "fineCents": 250
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

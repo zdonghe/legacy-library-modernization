@@ -1,0 +1,32 @@
+{
+  "id": "JAVA-MEM-002",
+  "category": "member",
+  "title": "Member at active loan limit",
+  "description": "Member 3 has five active loans and cannot borrow.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "member.get",
+      "params": {
+        "memberId": 3
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 3,
+          "name": "Sofia Martinez",
+          "email": "member003@example.test",
+          "status": "ACTIVE",
+          "activeLoanCount": 5,
+          "activeLoanLimit": 5,
+          "canBorrow": false
+        }
+      }
+    }
+  ]
+}

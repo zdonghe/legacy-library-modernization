@@ -1,0 +1,68 @@
+{
+  "id": "JAVA-OVD-001",
+  "category": "overdue",
+  "title": "Overdue listing canonical as-of",
+  "description": "Overdue active loans on 2020-03-15 sorted by dueAt then loanId with fines capped.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "overdue.list",
+      "params": {
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "asOf": "2020-03-15",
+          "items": [
+            {
+              "loanId": 1013,
+              "memberId": 11,
+              "bookId": 18,
+              "dueAt": "2020-02-03",
+              "daysOverdue": 41,
+              "fineCents": 2000
+            },
+            {
+              "loanId": 1014,
+              "memberId": 11,
+              "bookId": 19,
+              "dueAt": "2020-03-01",
+              "daysOverdue": 14,
+              "fineCents": 700
+            },
+            {
+              "loanId": 1003,
+              "memberId": 6,
+              "bookId": 8,
+              "dueAt": "2020-03-05",
+              "daysOverdue": 10,
+              "fineCents": 500
+            },
+            {
+              "loanId": 1016,
+              "memberId": 12,
+              "bookId": 21,
+              "dueAt": "2020-03-10",
+              "daysOverdue": 5,
+              "fineCents": 250
+            },
+            {
+              "loanId": 1011,
+              "memberId": 10,
+              "bookId": 16,
+              "dueAt": "2020-03-14",
+              "daysOverdue": 1,
+              "fineCents": 50
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

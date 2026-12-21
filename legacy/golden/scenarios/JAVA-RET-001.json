@@ -1,0 +1,53 @@
+{
+  "id": "JAVA-RET-001",
+  "category": "return",
+  "title": "Return active loan restores availability",
+  "description": "Return loan 1001; loan becomes RETURNED and book 6 availability increments.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": 1001,
+        "asOf": "2020-03-16"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1001,
+          "memberId": 4,
+          "bookId": 6,
+          "bookTitle": "Legacy Systems Field Guide",
+          "checkedOutAt": "2020-03-15",
+          "dueAt": "2020-03-29",
+          "returnedAt": "2020-03-16",
+          "renewalCount": 0,
+          "status": "RETURNED"
+        }
+      }
+    },
+    {
+      "op": "catalog.get",
+      "params": {
+        "bookId": 6
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 6,
+          "title": "Legacy Systems Field Guide",
+          "author": "Sofia Alvarez",
+          "isbn": "9780555010068",
+          "publishedYear": 2018,
+          "copiesTotal": 3,
+          "copiesAvailable": 3
+        }
+      }
+    }
+  ]
+}

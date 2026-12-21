@@ -1,0 +1,24 @@
+{
+  "id": "JAVA-FIN-003",
+  "category": "fines",
+  "title": "Import invalid record length",
+  "description": "Short fixed-width record returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "fines.import",
+      "params": {
+        "finesData": "F010110001000016001005020200315\n"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-REN-003",
+  "category": "renew",
+  "title": "Renew overdue loan rejected",
+  "description": "Loan 1003 is overdue as of 2020-03-15 and fails with LOAN_OVERDUE.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 1003,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 409,
+        "error": "LOAN_OVERDUE"
+      }
+    }
+  ]
+}

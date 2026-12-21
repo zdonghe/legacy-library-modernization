@@ -1,0 +1,43 @@
+{
+  "id": "JAVA-CAT-005",
+  "category": "catalog",
+  "title": "Search ISBN exact",
+  "description": "ISBN substring search returns exactly book 4.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "9780555010044",
+        "field": "isbn",
+        "page": 0,
+        "size": 10
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": 4,
+              "title": "Data Modeling for Collections",
+              "author": "Avery Chen",
+              "isbn": "9780555010044",
+              "publishedYear": 2020,
+              "copiesTotal": 1,
+              "copiesAvailable": 1
+            }
+          ],
+          "page": 0,
+          "size": 10,
+          "totalItems": 1,
+          "totalPages": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+apiVersion: v2
+name: notification-service
+description: Notification service (Kafka consumers, Cloudant/Mongo document repository)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+dependencies:
+- name: library-chart
+  version: 0.1.0
+  repository: file://../library-chart

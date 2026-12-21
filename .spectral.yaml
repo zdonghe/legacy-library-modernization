@@ -1,0 +1,9 @@
+extends: ["spectral:oas"]
+rules:
+  info-contact: true
+  info-description: true
+  operation-description: true
+  operation-operationId: true
+  operation-tags: true
+  oas3-api-servers: true
+  no-$ref-siblings: true

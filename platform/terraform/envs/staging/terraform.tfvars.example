@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars and fill local values. Never commit terraform.tfvars or state.
+project_name             = "library-modernization"
+environment              = "staging"
+region                   = "us-south"
+cloudant_plan            = "lite"
+enable_event_streams     = false
+registry_namespace       = "library-modernization"
+enable_openshift         = false
+vpc_id                   = ""
+subnet_id                = ""
+enable_instana           = false

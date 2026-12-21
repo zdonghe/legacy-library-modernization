@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-REN-006",
+  "category": "renew",
+  "title": "Renew missing loan rejected",
+  "description": "Missing loan 99999 fails with LOAN_NOT_FOUND.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.renew",
+      "params": {
+        "loanId": 99999,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 404,
+        "error": "LOAN_NOT_FOUND"
+      }
+    }
+  ]
+}

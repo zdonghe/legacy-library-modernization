@@ -1,0 +1,13 @@
+.git
+.venv
+node_modules
+**/node_modules
+**/target
+**/dist
+**/coverage
+runtime
+.tools
+docs/evidence
+docs/evidence/*.json
+frontend/playwright-report
+frontend/test-results

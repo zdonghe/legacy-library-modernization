@@ -1,0 +1,32 @@
+spring:
+  data:
+    mongodb:
+      uri: ${NOTIFICATION_TEST_MONGO_URI:mongodb://127.0.0.1:27017}
+      database: library_notifications_test
+  kafka:
+    bootstrap-servers: localhost:9092
+    listener:
+      auto-startup: false
+  mail:
+    host: localhost
+    port: 1025
+document:
+  store:
+    mode: mongo
+    mongo:
+      notifications-db: library_notifications_test
+      audit-db: library_audit_test
+notification:
+  email:
+    enabled: false
+management:
+  health:
+    mail:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 0.0
+logging:
+  level:
+    root: WARN
+    ca.library: INFO

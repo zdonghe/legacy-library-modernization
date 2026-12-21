@@ -1,0 +1,32 @@
+{
+  "id": "JAVA-MEM-001",
+  "category": "member",
+  "title": "Member with zero active loans",
+  "description": "Member 1 has zero active loans and can borrow.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "member.get",
+      "params": {
+        "memberId": 1
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1,
+          "name": "Maya Thompson",
+          "email": "member001@example.test",
+          "status": "ACTIVE",
+          "activeLoanCount": 0,
+          "activeLoanLimit": 5,
+          "canBorrow": true
+        }
+      }
+    }
+  ]
+}

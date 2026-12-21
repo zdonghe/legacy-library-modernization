@@ -1,0 +1,35 @@
+apiVersion: v2
+name: library-platform
+description: Umbrella chart for the fictional Library Modernization Program (gateway, services, AI, frontend)
+type: application
+version: 1.0.0
+appVersion: 1.0.0
+dependencies:
+- name: catalog-service
+  version: 0.1.0
+  repository: file://../catalog-service
+  condition: catalog-service.enabled
+- name: circulation-service
+  version: 0.1.0
+  repository: file://../circulation-service
+  condition: circulation-service.enabled
+- name: fines-service
+  version: 0.1.0
+  repository: file://../fines-service
+  condition: fines-service.enabled
+- name: notification-service
+  version: 0.1.0
+  repository: file://../notification-service
+  condition: notification-service.enabled
+- name: api-gateway
+  version: 0.1.0
+  repository: file://../api-gateway
+  condition: api-gateway.enabled
+- name: ai-modernization-service
+  version: 0.1.0
+  repository: file://../ai-modernization-service
+  condition: ai-modernization-service.enabled
+- name: frontend
+  version: 0.1.0
+  repository: file://../frontend
+  condition: frontend.enabled

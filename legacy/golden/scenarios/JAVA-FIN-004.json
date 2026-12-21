@@ -1,0 +1,24 @@
+{
+  "id": "JAVA-FIN-004",
+  "category": "fines",
+  "title": "Import invalid record prefix",
+  "description": "Record not starting with F returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "fines.import",
+      "params": {
+        "finesData": "X0101100010000160010005020200315\n"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

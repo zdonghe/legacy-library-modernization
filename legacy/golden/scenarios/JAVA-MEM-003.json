@@ -1,0 +1,32 @@
+{
+  "id": "JAVA-MEM-003",
+  "category": "member",
+  "title": "Member with four active loans",
+  "description": "Member 2 has four active loans and can borrow one more.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "member.get",
+      "params": {
+        "memberId": 2
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 2,
+          "name": "Liam Okafor",
+          "email": "member002@example.test",
+          "status": "ACTIVE",
+          "activeLoanCount": 4,
+          "activeLoanLimit": 5,
+          "canBorrow": true
+        }
+      }
+    }
+  ]
+}

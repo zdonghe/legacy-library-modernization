@@ -1,0 +1,74 @@
+{
+  "consumer": {
+    "name": "api-gateway"
+  },
+  "interactions": [
+    {
+      "description": "gateway forwards catalog title search",
+      "providerStates": [
+        {
+          "name": "catalog is seeded"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Authorization": "Bearer librarian-token"
+        },
+        "method": "GET",
+        "path": "/api/v1/catalog/books",
+        "query": {
+          "field": [
+            "title"
+          ],
+          "page": [
+            "0"
+          ],
+          "q": [
+            "Modernization"
+          ],
+          "size": [
+            "10"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "items": [
+            {
+              "author": "Avery Chen",
+              "copiesAvailable": 3,
+              "copiesTotal": 3,
+              "id": 1,
+              "isbn": "9780555010013",
+              "publishedYear": 2021,
+              "title": "Modernization Patterns for Library Systems"
+            }
+          ],
+          "page": 0,
+          "size": 10,
+          "totalItems": 1,
+          "totalPages": 1
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.5"
+    },
+    "pactRust": {
+      "ffi": "0.5.14",
+      "models": "1.3.18"
+    },
+    "pactSpecification": {
+      "version": "3.0.0"
+    }
+  },
+  "provider": {
+    "name": "catalog-service"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "JAVA-RET-008",
+  "category": "return",
+  "title": "Return due-today loan",
+  "description": "Loan 1009 due on asOf date can be returned.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": 1009,
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "id": 1009,
+          "memberId": 9,
+          "bookId": 14,
+          "bookTitle": "Discovery Layers Explained",
+          "checkedOutAt": "2020-03-01",
+          "dueAt": "2020-03-15",
+          "returnedAt": "2020-03-15",
+          "renewalCount": 0,
+          "status": "RETURNED"
+        }
+      }
+    }
+  ]
+}

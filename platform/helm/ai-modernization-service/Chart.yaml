@@ -1,0 +1,10 @@
+apiVersion: v2
+name: ai-modernization-service
+description: AI modernization assistant (FastAPI, RAG, citations, human review)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+dependencies:
+- name: library-chart
+  version: 0.1.0
+  repository: file://../library-chart

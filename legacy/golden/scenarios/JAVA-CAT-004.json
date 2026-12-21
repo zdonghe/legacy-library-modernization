@@ -1,0 +1,52 @@
+{
+  "id": "JAVA-CAT-004",
+  "category": "catalog",
+  "title": "Search author pagination page 1",
+  "description": "Priya Raman author search with size 2 page 1 returns second page slice.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "Priya Raman",
+        "field": "author",
+        "page": 1,
+        "size": 2
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": 20,
+              "title": "Digital Preservation Playbook",
+              "author": "Priya Raman",
+              "isbn": "9780555010204",
+              "publishedYear": 2023,
+              "copiesTotal": 2,
+              "copiesAvailable": 0
+            },
+            {
+              "id": 32,
+              "title": "Foundations of Information Work",
+              "author": "Priya Raman",
+              "isbn": "9780555010327",
+              "publishedYear": 2017,
+              "copiesTotal": 2,
+              "copiesAvailable": 1
+            }
+          ],
+          "page": 1,
+          "size": 2,
+          "totalItems": 5,
+          "totalPages": 3
+        }
+      }
+    }
+  ]
+}

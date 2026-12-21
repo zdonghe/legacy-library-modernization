@@ -1,0 +1,79 @@
+{
+  "id": "JAVA-CAT-002",
+  "category": "catalog",
+  "title": "Search author Avery Chen",
+  "description": "Author search returns all books by Avery Chen sorted by book id.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "Avery Chen",
+        "field": "author",
+        "page": 0,
+        "size": 10
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": 1,
+              "title": "Modernization Patterns for Library Systems",
+              "author": "Avery Chen",
+              "isbn": "9780555010013",
+              "publishedYear": 2021,
+              "copiesTotal": 3,
+              "copiesAvailable": 3
+            },
+            {
+              "id": 4,
+              "title": "Data Modeling for Collections",
+              "author": "Avery Chen",
+              "isbn": "9780555010044",
+              "publishedYear": 2020,
+              "copiesTotal": 1,
+              "copiesAvailable": 1
+            },
+            {
+              "id": 16,
+              "title": "Library Data Ethics",
+              "author": "Avery Chen",
+              "isbn": "9780555010167",
+              "publishedYear": 2023,
+              "copiesTotal": 2,
+              "copiesAvailable": 0
+            },
+            {
+              "id": 34,
+              "title": "Digital Lending Models",
+              "author": "Avery Chen",
+              "isbn": "9780555010341",
+              "publishedYear": 2022,
+              "copiesTotal": 2,
+              "copiesAvailable": 1
+            },
+            {
+              "id": 44,
+              "title": "Data for Library Managers",
+              "author": "Avery Chen",
+              "isbn": "9780555010440",
+              "publishedYear": 2018,
+              "copiesTotal": 2,
+              "copiesAvailable": 1
+            }
+          ],
+          "page": 0,
+          "size": 10,
+          "totalItems": 5,
+          "totalPages": 1
+        }
+      }
+    }
+  ]
+}

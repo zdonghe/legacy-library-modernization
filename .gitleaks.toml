@@ -1,0 +1,15 @@
+# Gitleaks configuration.
+# The initial scan flagged the empty placeholder assignment in .env.example
+# (IBM_INSTANA_AGENT_KEY=) as a generic-api-key false positive. .env.example is
+# documentation containing only placeholder/empty values and local-development-only
+# demo credentials; real secrets are never committed (see docs/security/owasp-review.md).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder-only .env.example and deterministic test fixtures"
+paths = [
+  '''^\.env\.example$''',
+  '''^infra/keycloak/library-realm\.json$''',
+  '''^docs/evidence/'''
+]

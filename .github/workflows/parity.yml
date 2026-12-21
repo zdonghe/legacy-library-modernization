@@ -1,0 +1,96 @@
+name: Parity and migration reconciliation
+
+on:
+  push:
+    paths:
+      - "legacy/**"
+      - "services/**"
+      - "scripts/parity/**"
+      - "scripts/migrate/**"
+      - "scripts/seed/**"
+      - "contracts/**"
+      - ".github/workflows/parity.yml"
+  pull_request:
+    paths:
+      - "legacy/**"
+      - "services/**"
+      - "scripts/parity/**"
+      - "scripts/migrate/**"
+      - ".github/workflows/parity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OIDC_ISSUER_URI: http://keycloak:8090/realms/library
+      KEYCLOAK_URL: http://keycloak:8090
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: library_local_dev_only
+      LEGACY_DATABASE_URL: postgresql://postgres:library_local_dev_only@localhost:5432/legacy_db
+      LIBRARY_KAFKA_HOME: /opt/kafka
+      OTEL_TRACING_SAMPLE_RATE: "0.0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "25"
+      - name: Install Python test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Map keycloak hostname and start backend stack (Docker Compose)
+        run: |
+          echo "127.0.0.1 keycloak" | sudo tee -a /etc/hosts
+          docker compose up -d --build postgres mongo redpanda keycloak legacy-monolith catalog-service circulation-service fines-service notification-service api-gateway
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health >/dev/null && curl -fsS http://keycloak:8090/realms/library >/dev/null; then break; fi
+            sleep 5
+          done
+          curl -fsS http://localhost:8080/actuator/health
+          curl -fsS http://keycloak:8090/realms/library >/dev/null
+      - name: Data migration reconciliation (two idempotent runs)
+        run: python scripts/migrate/run_reconciliation.py
+      - name: Install Kafka CLI for event replay
+        run: |
+          curl -fsSL https://archive.apache.org/dist/kafka/3.9.0/kafka_2.13-3.9.0.tgz -o /tmp/kafka.tgz
+          sudo mkdir -p /opt/kafka
+          sudo tar -xzf /tmp/kafka.tgz -C /opt/kafka --strip-components=1
+      - name: Legacy golden baseline
+        run: |
+          sudo apt-get update && sudo apt-get install -y gnucobol
+          mvn -B -ntp -f legacy/monolith/pom.xml package -DskipTests
+          python scripts/legacy/run_golden.py --target legacy
+      - name: Modern parity vs legacy/COBOL golden
+        run: python scripts/parity/run_parity.py
+      - name: Event flow + schema validation
+        run: |
+          python scripts/e2e/event_flow_check.py
+          python scripts/contracts/validate_events.py
+      - name: Upload parity evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: parity-evidence
+          path: |
+            docs/evidence/m1-golden-legacy.json
+            docs/evidence/m2-parity.json
+            docs/evidence/data-reconciliation.json
+            docs/evidence/m2-event-flow.json
+            docs/evidence/event-schema-validation.json
+          if-no-files-found: ignore
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v

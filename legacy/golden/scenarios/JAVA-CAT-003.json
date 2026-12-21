@@ -1,0 +1,61 @@
+{
+  "id": "JAVA-CAT-003",
+  "category": "catalog",
+  "title": "Search title pagination page 0",
+  "description": "Library title search with size 3 returns first page and total pages.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "catalog.search",
+      "params": {
+        "q": "Library",
+        "field": "title",
+        "page": 0,
+        "size": 3
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": 1,
+              "title": "Modernization Patterns for Library Systems",
+              "author": "Avery Chen",
+              "isbn": "9780555010013",
+              "publishedYear": 2021,
+              "copiesTotal": 3,
+              "copiesAvailable": 3
+            },
+            {
+              "id": 16,
+              "title": "Library Data Ethics",
+              "author": "Avery Chen",
+              "isbn": "9780555010167",
+              "publishedYear": 2023,
+              "copiesTotal": 2,
+              "copiesAvailable": 0
+            },
+            {
+              "id": 17,
+              "title": "Interlibrary Loan Patterns",
+              "author": "Maya Thompson",
+              "isbn": "9780555010174",
+              "publishedYear": 2019,
+              "copiesTotal": 2,
+              "copiesAvailable": 0
+            }
+          ],
+          "page": 0,
+          "size": 3,
+          "totalItems": 10,
+          "totalPages": 4
+        }
+      }
+    }
+  ]
+}

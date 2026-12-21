@@ -1,0 +1,10 @@
+# Python tooling for parity, migration, E2E, AI evaluation and local validation scripts
+psycopg[binary]==3.3.2
+httpx==0.28.1
+pymongo==4.15.5
+PyYAML==6.0.3
+jsonschema==4.26.0
+openapi-spec-validator==0.7.2
+pytest==9.0.3
+pytest-cov==7.0.0
+pillow==13.0.0

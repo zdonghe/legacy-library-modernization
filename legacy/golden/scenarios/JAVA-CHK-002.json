@@ -1,0 +1,36 @@
+{
+  "id": "JAVA-CHK-002",
+  "category": "checkout",
+  "title": "Checkout with alternate as-of date",
+  "description": "Member 5 checks out book 2 as of 2020-03-20; due date is asOf + 14 days.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.checkout",
+      "params": {
+        "memberId": 5,
+        "bookId": 2,
+        "asOf": "2020-03-20"
+      },
+      "expect": {
+        "status": 201,
+        "body": {
+          "id": 1122,
+          "memberId": 5,
+          "bookId": 2,
+          "bookTitle": "Cloud Native Archival Practices",
+          "checkedOutAt": "2020-03-20",
+          "dueAt": "2020-04-03",
+          "returnedAt": null,
+          "renewalCount": 0,
+          "status": "ACTIVE"
+        }
+      }
+    }
+  ]
+}

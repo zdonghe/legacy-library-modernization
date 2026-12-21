@@ -1,0 +1,25 @@
+{
+  "id": "JAVA-RET-004",
+  "category": "return",
+  "title": "Return non-numeric loan id",
+  "description": "Non-integer loan id returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "loan.return",
+      "params": {
+        "loanId": "abc",
+        "asOf": "2020-03-15"
+      },
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

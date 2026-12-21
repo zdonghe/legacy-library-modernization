@@ -1,0 +1,22 @@
+{
+  "id": "JAVA-OVD-005",
+  "category": "overdue",
+  "title": "Overdue listing missing asOf",
+  "description": "Missing asOf returns VALIDATION_ERROR.",
+  "targets": [
+    "legacy",
+    "modern"
+  ],
+  "inputFixture": "legacy/db/02_seed.sql",
+  "oracleAsOf": "2020-03-15",
+  "steps": [
+    {
+      "op": "overdue.list",
+      "params": {},
+      "expect": {
+        "status": 400,
+        "error": "VALIDATION_ERROR"
+      }
+    }
+  ]
+}

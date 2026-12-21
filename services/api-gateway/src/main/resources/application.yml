@@ -1,0 +1,87 @@
+server:
+  port: ${API_GATEWAY_PORT:8080}
+  shutdown: graceful
+spring:
+  application:
+    name: api-gateway
+  main:
+    web-application-type: reactive
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: catalog-route
+              uri: ${CATALOG_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/catalog/**
+            - id: circulation-route
+              uri: ${CIRCULATION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/circulation/**
+            - id: fines-route
+              uri: ${FINES_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/fines/**
+            - id: notifications-route
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/notifications/**
+            - id: ai-route
+              uri: ${AI_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/ai/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8090/realms/library}
+library:
+  gateway:
+    legacy-base-url: ${LEGACY_BASE_URL:http://localhost:8088}
+    services:
+      catalog: ${CATALOG_SERVICE_URL:http://localhost:8081}
+      circulation: ${CIRCULATION_SERVICE_URL:http://localhost:8082}
+      fines: ${FINES_SERVICE_URL:http://localhost:8083}
+      notifications: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+      ai: ${AI_SERVICE_URL:http://localhost:8085}
+    routes:
+      catalog:
+        mode: ${STRANGLER_CATALOG_MODE:modern}
+        modern-percent: ${STRANGLER_MODERN_PERCENT:100}
+      circulation:
+        mode: ${STRANGLER_CIRCULATION_MODE:modern}
+        modern-percent: ${STRANGLER_MODERN_PERCENT:100}
+      fines:
+        mode: ${STRANGLER_FINES_MODE:modern}
+        modern-percent: ${STRANGLER_MODERN_PERCENT:100}
+    rate-limit:
+      requests-per-minute: ${GATEWAY_RATE_LIMIT_RPM:6000}
+      burst-capacity: ${GATEWAY_RATE_LIMIT_BURST:600}
+    parallel:
+      max-records: ${GATEWAY_PARALLEL_MAX_RECORDS:500}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,gateway
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACING_SAMPLE_RATE:1.0}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+  metrics:
+    tags:
+      application: ${spring.application.name}
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{correlationId:-}]"
+  level:
+    root: INFO
+    ca.library: INFO

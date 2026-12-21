@@ -1,0 +1,489 @@
+openapi: 3.1.0
+info:
+  title: Circulation Service API
+  version: 1.0.0
+  description: >
+    Members, loans, checkout, return, renew and overdue projection for the
+    fictional library. Owns circulation_db (members, loans, idempotency_keys,
+    outbox_events). Mutating endpoints require Idempotency-Key and emit
+    loan-events through a transactional outbox.
+  contact:
+    name: Library Modernization Program (solo proof-of-concept)
+    email: library-modernization@example.test
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:8082
+    description: Local native circulation-service
+tags:
+  - name: Members
+    description: Member lookup and active loans
+  - name: Loans
+    description: Loan lookup, overdue projection and librarian mutations
+  - name: MemberSelfService
+    description: Member-scoped endpoints deriving identity from JWT memberId claim
+paths:
+  /api/v1/circulation/members/{memberId}:
+    get:
+      operationId: getMember
+      tags: [Members]
+      summary: Get member with active loan count
+      description: Librarian-only member lookup including activeLoanCount, activeLoanLimit=5 and canBorrow.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/MemberId"
+      responses:
+        "200":
+          description: Member summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/circulation/members/{memberId}/loans:
+    get:
+      operationId: getMemberLoans
+      tags: [Members]
+      summary: List active loans for a member
+      description: Librarian-only paginated active loans sorted by loanId ascending.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/MemberId"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Paged active loans
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedLoansResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/circulation/me/loans:
+    get:
+      operationId: getMyLoans
+      tags: [MemberSelfService]
+      summary: List active loans for the authenticated member
+      description: Derives the member id from the JWT memberId claim (or member-NNN username) and ignores other members.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+      responses:
+        "200":
+          description: Paged active loans for caller
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedLoansResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/circulation/loans/overdue:
+    get:
+      operationId: getOverdueLoans
+      tags: [Loans]
+      summary: List overdue active loans as of a date
+      description: Returns active loans with dueAt before asOf sorted by dueAt then loanId, with daysOverdue and capped fineCents.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: asOf
+          in: query
+          required: true
+          description: ISO date (YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Overdue list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverdueResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /api/v1/circulation/loans/{loanId}:
+    get:
+      operationId: getLoan
+      tags: [Loans]
+      summary: Get a loan by id
+      description: Librarian-only loan lookup with book title snapshot.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LoanId"
+      responses:
+        "200":
+          description: Loan details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/v1/circulation/loans/checkout:
+    post:
+      operationId: checkoutBook
+      tags: [Loans]
+      summary: Check out a book to a member
+      description: >
+        Librarian-only. Enumeration order: member exists, book exists, active limit (<5),
+        no duplicate active loan for same book, copy available. Reserves a catalog copy,
+        creates the loan and outbox LoanCheckedOut event in one local transaction.
+        Reusing the same Idempotency-Key and body replays the original 201 response.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutRequest"
+      responses:
+        "201":
+          description: Loan created (or replayed idempotent response)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Domain conflict or idempotency conflict (LOAN_LIMIT_REACHED, ALREADY_ACTIVE_LOAN, BOOK_UNAVAILABLE, IDEMPOTENCY_KEY_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/circulation/loans/{loanId}/return:
+    post:
+      operationId: returnLoan
+      tags: [Loans]
+      summary: Return an active loan
+      description: Librarian-only. Marks an active loan RETURNED, releases the catalog copy and appends LoanReturned to the outbox.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LoanId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanActionRequest"
+      responses:
+        "200":
+          description: Loan returned (or replayed idempotent response)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: LOAN_NOT_ACTIVE or IDEMPOTENCY_KEY_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/circulation/loans/{loanId}/renew:
+    post:
+      operationId: renewLoan
+      tags: [Loans]
+      summary: Renew an active, non-overdue loan once
+      description: "Librarian-only. Order: loan exists, ACTIVE, not overdue (dueAt >= asOf), renewalCount < 1. Adds 14 days and emits LoanRenewed."
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/LoanId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoanActionRequest"
+      responses:
+        "200":
+          description: Loan renewed (or replayed idempotent response)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: LOAN_NOT_ACTIVE, LOAN_OVERDUE, RENEWAL_LIMIT_REACHED or IDEMPOTENCY_KEY_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak OIDC access token with realm_access.roles.
+  parameters:
+    MemberId:
+      name: memberId
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Member identifier
+    LoanId:
+      name: loanId
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Loan identifier
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated unique key per logical mutation; max 128 chars.
+      schema:
+        type: string
+        maxLength: 128
+  responses:
+    BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Resource not found (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+  schemas:
+    CheckoutRequest:
+      type: object
+      additionalProperties: false
+      required: [memberId, bookId]
+      properties:
+        memberId:
+          type: integer
+          minimum: 1
+        bookId:
+          type: integer
+          minimum: 1
+        asOf:
+          type: string
+          format: date
+          description: Optional business date; defaults to injected system clock. Golden scenarios always supply this.
+    LoanActionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        asOf:
+          type: string
+          format: date
+    MemberResponse:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, status, activeLoanCount, activeLoanLimit, canBorrow]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          type: string
+        activeLoanCount:
+          type: integer
+        activeLoanLimit:
+          type: integer
+          examples: [5]
+        canBorrow:
+          type: boolean
+    LoanResponse:
+      type: object
+      additionalProperties: false
+      required: [id, memberId, bookId, bookTitle, checkedOutAt, dueAt, returnedAt, renewalCount, status]
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: integer
+        bookId:
+          type: integer
+        bookTitle:
+          type: string
+        checkedOutAt:
+          type: string
+          format: date
+        dueAt:
+          type: string
+          format: date
+        returnedAt:
+          type: [string, "null"]
+          format: date
+        renewalCount:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [ACTIVE, RETURNED]
+    PagedLoansResponse:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalItems, totalPages]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoanResponse"
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    OverdueItem:
+      type: object
+      additionalProperties: false
+      required: [loanId, memberId, bookId, dueAt, daysOverdue, fineCents]
+      properties:
+        loanId:
+          type: integer
+        memberId:
+          type: integer
+        bookId:
+          type: integer
+        dueAt:
+          type: string
+          format: date
+        daysOverdue:
+          type: integer
+          minimum: 1
+        fineCents:
+          type: integer
+          minimum: 50
+          maximum: 2000
+    OverdueResponse:
+      type: object
+      additionalProperties: false
+      required: [asOf, items]
+      properties:
+        asOf:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverdueItem"
+    ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required: [type, title, status, detail, instance, code]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string

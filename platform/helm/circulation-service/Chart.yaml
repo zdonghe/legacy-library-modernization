@@ -1,0 +1,10 @@
+apiVersion: v2
+name: circulation-service
+description: Circulation service (Spring Boot, loans/idempotency/outbox, PostgreSQL circulation_db)
+type: application
+version: 0.1.0
+appVersion: 1.0.0
+dependencies:
+- name: library-chart
+  version: 0.1.0
+  repository: file://../library-chart

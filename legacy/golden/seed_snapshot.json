@@ -1,0 +1,1935 @@
+{
+  "as_of": "2020-03-15",
+  "books": [
+    {
+      "id": 1,
+      "title": "Modernization Patterns for Library Systems",
+      "author": "Avery Chen",
+      "isbn": "9780555010013",
+      "publishedYear": 2021,
+      "copiesTotal": 3,
+      "copiesAvailable": 3
+    },
+    {
+      "id": 2,
+      "title": "Cloud Native Archival Practices",
+      "author": "Priya Raman",
+      "isbn": "9780555010020",
+      "publishedYear": 2022,
+      "copiesTotal": 2,
+      "copiesAvailable": 2
+    },
+    {
+      "id": 3,
+      "title": "The Quiet Catalog",
+      "author": "Morgan Ellis",
+      "isbn": "9780555010037",
+      "publishedYear": 2019,
+      "copiesTotal": 2,
+      "copiesAvailable": 2
+    },
+    {
+      "id": 4,
+      "title": "Data Modeling for Collections",
+      "author": "Avery Chen",
+      "isbn": "9780555010044",
+      "publishedYear": 2020,
+      "copiesTotal": 1,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 5,
+      "title": "Service Design in Academic Libraries",
+      "author": "Jordan Patel",
+      "isbn": "9780555010051",
+      "publishedYear": 2023,
+      "copiesTotal": 4,
+      "copiesAvailable": 4
+    },
+    {
+      "id": 6,
+      "title": "Legacy Systems Field Guide",
+      "author": "Sofia Alvarez",
+      "isbn": "9780555010068",
+      "publishedYear": 2018,
+      "copiesTotal": 3,
+      "copiesAvailable": 2
+    },
+    {
+      "id": 7,
+      "title": "Events and Workflows in Libraries",
+      "author": "Noah Williams",
+      "isbn": "9780555010075",
+      "publishedYear": 2022,
+      "copiesTotal": 3,
+      "copiesAvailable": 2
+    },
+    {
+      "id": 8,
+      "title": "Reference Desk Reimagined",
+      "author": "Priya Raman",
+      "isbn": "9780555010082",
+      "publishedYear": 2021,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 9,
+      "title": "Preserving Digital Newspapers",
+      "author": "Elena Rossi",
+      "isbn": "9780555010099",
+      "publishedYear": 2017,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 10,
+      "title": "Metadata for Shared Collections",
+      "author": "Morgan Ellis",
+      "isbn": "9780555010105",
+      "publishedYear": 2020,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 11,
+      "title": "The Reading Room Ledger",
+      "author": "Sofia Alvarez",
+      "isbn": "9780555010112",
+      "publishedYear": 2019,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 12,
+      "title": "Scholarship in the Open",
+      "author": "Jordan Patel",
+      "isbn": "9780555010129",
+      "publishedYear": 2022,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 13,
+      "title": "Cataloging with Confidence",
+      "author": "Hannah Kim",
+      "isbn": "9780555010136",
+      "publishedYear": 2018,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 14,
+      "title": "Discovery Layers Explained",
+      "author": "Noah Williams",
+      "isbn": "9780555010143",
+      "publishedYear": 2020,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 15,
+      "title": "Archival Storage Handbook",
+      "author": "Elena Rossi",
+      "isbn": "9780555010150",
+      "publishedYear": 2021,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 16,
+      "title": "Library Data Ethics",
+      "author": "Avery Chen",
+      "isbn": "9780555010167",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 17,
+      "title": "Interlibrary Loan Patterns",
+      "author": "Maya Thompson",
+      "isbn": "9780555010174",
+      "publishedYear": 2019,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 18,
+      "title": "Serials Management Today",
+      "author": "Hannah Kim",
+      "isbn": "9780555010181",
+      "publishedYear": 2017,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 19,
+      "title": "Reference Services by Design",
+      "author": "Jordan Patel",
+      "isbn": "9780555010198",
+      "publishedYear": 2021,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 20,
+      "title": "Digital Preservation Playbook",
+      "author": "Priya Raman",
+      "isbn": "9780555010204",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 21,
+      "title": "Collections in Transition",
+      "author": "Morgan Ellis",
+      "isbn": "9780555010211",
+      "publishedYear": 2018,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 22,
+      "title": "The Accessible Library",
+      "author": "Maya Thompson",
+      "isbn": "9780555010228",
+      "publishedYear": 2022,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 23,
+      "title": "Search Relevance for Archives",
+      "author": "Noah Williams",
+      "isbn": "9780555010235",
+      "publishedYear": 2021,
+      "copiesTotal": 2,
+      "copiesAvailable": 0
+    },
+    {
+      "id": 24,
+      "title": "Research Data Stewardship",
+      "author": "Elena Rossi",
+      "isbn": "9780555010242",
+      "publishedYear": 2020,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 25,
+      "title": "Open Access Pathways",
+      "author": "Hannah Kim",
+      "isbn": "9780555010259",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 26,
+      "title": "Library Service Blueprints",
+      "author": "Jordan Patel",
+      "isbn": "9780555010266",
+      "publishedYear": 2020,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 27,
+      "title": "Records Retention Essentials",
+      "author": "Sofia Alvarez",
+      "isbn": "9780555010273",
+      "publishedYear": 2018,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 28,
+      "title": "Community Reading Programs",
+      "author": "Maya Thompson",
+      "isbn": "9780555010280",
+      "publishedYear": 2021,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 29,
+      "title": "Metadata Quality Metrics",
+      "author": "Morgan Ellis",
+      "isbn": "9780555010297",
+      "publishedYear": 2022,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 30,
+      "title": "Acquisitions in Practice",
+      "author": "Hannah Kim",
+      "isbn": "9780555010303",
+      "publishedYear": 2019,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 31,
+      "title": "The Curated Shelf",
+      "author": "Elena Rossi",
+      "isbn": "9780555010310",
+      "publishedYear": 2018,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 32,
+      "title": "Foundations of Information Work",
+      "author": "Priya Raman",
+      "isbn": "9780555010327",
+      "publishedYear": 2017,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 33,
+      "title": "Library Networks and Standards",
+      "author": "Noah Williams",
+      "isbn": "9780555010334",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 34,
+      "title": "Digital Lending Models",
+      "author": "Avery Chen",
+      "isbn": "9780555010341",
+      "publishedYear": 2022,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 35,
+      "title": "Reference Collections at Scale",
+      "author": "Sofia Alvarez",
+      "isbn": "9780555010358",
+      "publishedYear": 2020,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 36,
+      "title": "The Information Literacy Toolkit",
+      "author": "Maya Thompson",
+      "isbn": "9780555010365",
+      "publishedYear": 2019,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 37,
+      "title": "Archives for Everyone",
+      "author": "Jordan Patel",
+      "isbn": "9780555010372",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 38,
+      "title": "Preservation Risk Assessment",
+      "author": "Elena Rossi",
+      "isbn": "9780555010389",
+      "publishedYear": 2022,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 39,
+      "title": "Catalog Interfaces Explained",
+      "author": "Morgan Ellis",
+      "isbn": "9780555010396",
+      "publishedYear": 2021,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 40,
+      "title": "The Serials Puzzle",
+      "author": "Hannah Kim",
+      "isbn": "9780555010402",
+      "publishedYear": 2020,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 41,
+      "title": "Community Archives Handbook",
+      "author": "Sofia Alvarez",
+      "isbn": "9780555010419",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 42,
+      "title": "Searching Across Collections",
+      "author": "Noah Williams",
+      "isbn": "9780555010426",
+      "publishedYear": 2019,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 43,
+      "title": "Library Systems Capstone",
+      "author": "Priya Raman",
+      "isbn": "9780555010433",
+      "publishedYear": 2020,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 44,
+      "title": "Data for Library Managers",
+      "author": "Avery Chen",
+      "isbn": "9780555010440",
+      "publishedYear": 2018,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 45,
+      "title": "The Sustainable Library",
+      "author": "Maya Thompson",
+      "isbn": "9780555010457",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 46,
+      "title": "Open Source in Libraries",
+      "author": "Jordan Patel",
+      "isbn": "9780555010464",
+      "publishedYear": 2018,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 47,
+      "title": "Reading Data with Care",
+      "author": "Elena Rossi",
+      "isbn": "9780555010471",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 48,
+      "title": "The Reference Interview",
+      "author": "Hannah Kim",
+      "isbn": "9780555010488",
+      "publishedYear": 2016,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 49,
+      "title": "Collection Assessment Guide",
+      "author": "Morgan Ellis",
+      "isbn": "9780555010495",
+      "publishedYear": 2017,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    },
+    {
+      "id": 50,
+      "title": "Library Technology Futures",
+      "author": "Noah Williams",
+      "isbn": "9780555010501",
+      "publishedYear": 2023,
+      "copiesTotal": 2,
+      "copiesAvailable": 1
+    }
+  ],
+  "members": [
+    {
+      "id": 1,
+      "name": "Maya Thompson",
+      "email": "member001@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-09-01",
+      "activeLoanCount": 0
+    },
+    {
+      "id": 2,
+      "name": "Liam Okafor",
+      "email": "member002@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-09-12",
+      "activeLoanCount": 4
+    },
+    {
+      "id": 3,
+      "name": "Sofia Martinez",
+      "email": "member003@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-09-23",
+      "activeLoanCount": 5
+    },
+    {
+      "id": 4,
+      "name": "Ethan Park",
+      "email": "member004@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-10-04",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 5,
+      "name": "Zara Ahmed",
+      "email": "member005@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-10-15",
+      "activeLoanCount": 0
+    },
+    {
+      "id": 6,
+      "name": "Noah Bennett",
+      "email": "member006@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-10-26",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 7,
+      "name": "Amara Singh",
+      "email": "member007@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-11-06",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 8,
+      "name": "Lucas Ferreira",
+      "email": "member008@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-11-17",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 9,
+      "name": "Chloe Dubois",
+      "email": "member009@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-11-28",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 10,
+      "name": "Owen Murphy",
+      "email": "member010@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-12-09",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 11,
+      "name": "Priya Shah",
+      "email": "member011@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-12-20",
+      "activeLoanCount": 3
+    },
+    {
+      "id": 12,
+      "name": "Mateo Alvarez",
+      "email": "member012@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2019-12-31",
+      "activeLoanCount": 3
+    },
+    {
+      "id": 13,
+      "name": "Hannah Cohen",
+      "email": "member013@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-01-11",
+      "activeLoanCount": 3
+    },
+    {
+      "id": 14,
+      "name": "Elijah Brooks",
+      "email": "member014@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-01-22",
+      "activeLoanCount": 3
+    },
+    {
+      "id": 15,
+      "name": "Nora Haddad",
+      "email": "member015@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-02-02",
+      "activeLoanCount": 3
+    },
+    {
+      "id": 16,
+      "name": "Caleb Nguyen",
+      "email": "member016@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-02-13",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 17,
+      "name": "Leila Karimi",
+      "email": "member017@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-02-24",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 18,
+      "name": "Isaac Mensah",
+      "email": "member018@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-03-06",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 19,
+      "name": "Mila Petrova",
+      "email": "member019@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-03-17",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 20,
+      "name": "Jonah Reed",
+      "email": "member020@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-03-28",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 21,
+      "name": "Aisha Rahman",
+      "email": "member021@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-04-08",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 22,
+      "name": "Theo Laurent",
+      "email": "member022@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-04-19",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 23,
+      "name": "Ivy Sato",
+      "email": "member023@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-04-30",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 24,
+      "name": "Marcus Green",
+      "email": "member024@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-05-11",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 25,
+      "name": "Lina Haddad",
+      "email": "member025@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-05-22",
+      "activeLoanCount": 2
+    },
+    {
+      "id": 26,
+      "name": "Omar Farouk",
+      "email": "member026@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-06-02",
+      "activeLoanCount": 1
+    },
+    {
+      "id": 27,
+      "name": "Tessa Morgan",
+      "email": "member027@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-06-13",
+      "activeLoanCount": 1
+    },
+    {
+      "id": 28,
+      "name": "Felix Bauer",
+      "email": "member028@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-06-24",
+      "activeLoanCount": 1
+    },
+    {
+      "id": 29,
+      "name": "Ruby Singh",
+      "email": "member029@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-07-05",
+      "activeLoanCount": 1
+    },
+    {
+      "id": 30,
+      "name": "Dylan Cho",
+      "email": "member030@example.test",
+      "status": "ACTIVE",
+      "joinedOn": "2020-07-16",
+      "activeLoanCount": 1
+    }
+  ],
+  "loans": [
+    {
+      "id": 1001,
+      "memberId": 4,
+      "bookId": 6,
+      "checkedOutAt": "2020-03-15",
+      "dueAt": "2020-03-29",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1002,
+      "memberId": 4,
+      "bookId": 7,
+      "checkedOutAt": "2020-03-14",
+      "dueAt": "2020-03-28",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1003,
+      "memberId": 6,
+      "bookId": 8,
+      "checkedOutAt": "2020-02-20",
+      "dueAt": "2020-03-05",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1004,
+      "memberId": 6,
+      "bookId": 9,
+      "checkedOutAt": "2020-03-14",
+      "dueAt": "2020-03-28",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1005,
+      "memberId": 7,
+      "bookId": 10,
+      "checkedOutAt": "2020-03-11",
+      "dueAt": "2020-03-25",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1006,
+      "memberId": 7,
+      "bookId": 11,
+      "checkedOutAt": "2020-03-15",
+      "dueAt": "2020-03-29",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1007,
+      "memberId": 8,
+      "bookId": 12,
+      "checkedOutAt": "2020-03-11",
+      "dueAt": "2020-03-25",
+      "returnedAt": null,
+      "renewalCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1008,
+      "memberId": 8,
+      "bookId": 13,
+      "checkedOutAt": "2020-03-13",
+      "dueAt": "2020-03-27",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1009,
+      "memberId": 9,
+      "bookId": 14,
+      "checkedOutAt": "2020-03-01",
+      "dueAt": "2020-03-15",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1010,
+      "memberId": 9,
+      "bookId": 15,
+      "checkedOutAt": "2020-03-12",
+      "dueAt": "2020-03-26",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1011,
+      "memberId": 10,
+      "bookId": 16,
+      "checkedOutAt": "2020-02-29",
+      "dueAt": "2020-03-14",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1012,
+      "memberId": 10,
+      "bookId": 17,
+      "checkedOutAt": "2020-03-11",
+      "dueAt": "2020-03-25",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1013,
+      "memberId": 11,
+      "bookId": 18,
+      "checkedOutAt": "2020-01-20",
+      "dueAt": "2020-02-03",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1014,
+      "memberId": 11,
+      "bookId": 19,
+      "checkedOutAt": "2020-02-16",
+      "dueAt": "2020-03-01",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1015,
+      "memberId": 11,
+      "bookId": 20,
+      "checkedOutAt": "2020-03-14",
+      "dueAt": "2020-03-28",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1016,
+      "memberId": 12,
+      "bookId": 21,
+      "checkedOutAt": "2020-02-25",
+      "dueAt": "2020-03-10",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1017,
+      "memberId": 12,
+      "bookId": 22,
+      "checkedOutAt": "2020-03-13",
+      "dueAt": "2020-03-27",
+      "returnedAt": null,
+      "renewalCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1018,
+      "memberId": 12,
+      "bookId": 23,
+      "checkedOutAt": "2020-03-12",
+      "dueAt": "2020-03-26",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1019,
+      "memberId": 2,
+      "bookId": 24,
+      "checkedOutAt": "2020-03-02",
+      "dueAt": "2020-03-16",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1020,
+      "memberId": 2,
+      "bookId": 25,
+      "checkedOutAt": "2020-03-03",
+      "dueAt": "2020-03-17",
+      "returnedAt": null,
+      "renewalCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1021,
+      "memberId": 2,
+      "bookId": 26,
+      "checkedOutAt": "2020-03-04",
+      "dueAt": "2020-03-18",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1022,
+      "memberId": 2,
+      "bookId": 27,
+      "checkedOutAt": "2020-03-05",
+      "dueAt": "2020-03-19",
+      "returnedAt": null,
+      "renewalCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1023,
+      "memberId": 3,
+      "bookId": 28,
+      "checkedOutAt": "2020-03-06",
+      "dueAt": "2020-03-20",
+      "returnedAt": null,
+      "renewalCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1024,
+      "memberId": 3,
+      "bookId": 29,
+      "checkedOutAt": "2020-03-07",
+      "dueAt": "2020-03-21",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1025,
+      "memberId": 3,
+      "bookId": 30,
+      "checkedOutAt": "2020-03-08",
+      "dueAt": "2020-03-22",
+      "returnedAt": null,
+      "renewalCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1026,
+      "memberId": 3,
+      "bookId": 31,
+      "checkedOutAt": "2020-03-10",
+      "dueAt": "2020-03-24",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1027,
+      "memberId": 3,
+      "bookId": 32,
+      "checkedOutAt": "2020-03-11",
+      "dueAt": "2020-03-25",
+      "returnedAt": null,
+      "renewalCount": 1,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1028,
+      "memberId": 13,
+      "bookId": 33,
+      "checkedOutAt": "2020-03-12",
+      "dueAt": "2020-03-26",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1029,
+      "memberId": 13,
+      "bookId": 34,
+      "checkedOutAt": "2020-03-13",
+      "dueAt": "2020-03-27",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1030,
+      "memberId": 13,
+      "bookId": 35,
+      "checkedOutAt": "2020-03-15",
+      "dueAt": "2020-03-29",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1031,
+      "memberId": 14,
+      "bookId": 36,
+      "checkedOutAt": "2020-03-02",
+      "dueAt": "2020-03-16",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1032,
+      "memberId": 14,
+      "bookId": 37,
+      "checkedOutAt": "2020-03-03",
+      "dueAt": "2020-03-17",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1033,
+      "memberId": 14,
+      "bookId": 38,
+      "checkedOutAt": "2020-03-04",
+      "dueAt": "2020-03-18",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1034,
+      "memberId": 15,
+      "bookId": 39,
+      "checkedOutAt": "2020-03-05",
+      "dueAt": "2020-03-19",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1035,
+      "memberId": 15,
+      "bookId": 40,
+      "checkedOutAt": "2020-03-06",
+      "dueAt": "2020-03-20",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1036,
+      "memberId": 15,
+      "bookId": 41,
+      "checkedOutAt": "2020-03-07",
+      "dueAt": "2020-03-21",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1037,
+      "memberId": 16,
+      "bookId": 42,
+      "checkedOutAt": "2020-03-08",
+      "dueAt": "2020-03-22",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1038,
+      "memberId": 16,
+      "bookId": 43,
+      "checkedOutAt": "2020-03-10",
+      "dueAt": "2020-03-24",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1039,
+      "memberId": 17,
+      "bookId": 44,
+      "checkedOutAt": "2020-03-11",
+      "dueAt": "2020-03-25",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1040,
+      "memberId": 17,
+      "bookId": 45,
+      "checkedOutAt": "2020-03-12",
+      "dueAt": "2020-03-26",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1041,
+      "memberId": 18,
+      "bookId": 46,
+      "checkedOutAt": "2020-03-13",
+      "dueAt": "2020-03-27",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1042,
+      "memberId": 18,
+      "bookId": 47,
+      "checkedOutAt": "2020-03-15",
+      "dueAt": "2020-03-29",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1043,
+      "memberId": 19,
+      "bookId": 48,
+      "checkedOutAt": "2020-03-02",
+      "dueAt": "2020-03-16",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1044,
+      "memberId": 19,
+      "bookId": 49,
+      "checkedOutAt": "2020-03-03",
+      "dueAt": "2020-03-17",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1045,
+      "memberId": 20,
+      "bookId": 50,
+      "checkedOutAt": "2020-03-04",
+      "dueAt": "2020-03-18",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1046,
+      "memberId": 20,
+      "bookId": 8,
+      "checkedOutAt": "2020-03-05",
+      "dueAt": "2020-03-19",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1047,
+      "memberId": 21,
+      "bookId": 9,
+      "checkedOutAt": "2020-03-06",
+      "dueAt": "2020-03-20",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1048,
+      "memberId": 21,
+      "bookId": 10,
+      "checkedOutAt": "2020-03-07",
+      "dueAt": "2020-03-21",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1049,
+      "memberId": 22,
+      "bookId": 11,
+      "checkedOutAt": "2020-03-08",
+      "dueAt": "2020-03-22",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1050,
+      "memberId": 22,
+      "bookId": 12,
+      "checkedOutAt": "2020-03-10",
+      "dueAt": "2020-03-24",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1051,
+      "memberId": 23,
+      "bookId": 13,
+      "checkedOutAt": "2020-03-11",
+      "dueAt": "2020-03-25",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1052,
+      "memberId": 23,
+      "bookId": 14,
+      "checkedOutAt": "2020-03-12",
+      "dueAt": "2020-03-26",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1053,
+      "memberId": 24,
+      "bookId": 15,
+      "checkedOutAt": "2020-03-13",
+      "dueAt": "2020-03-27",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1054,
+      "memberId": 24,
+      "bookId": 16,
+      "checkedOutAt": "2020-03-15",
+      "dueAt": "2020-03-29",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1055,
+      "memberId": 25,
+      "bookId": 17,
+      "checkedOutAt": "2020-03-02",
+      "dueAt": "2020-03-16",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1056,
+      "memberId": 25,
+      "bookId": 18,
+      "checkedOutAt": "2020-03-03",
+      "dueAt": "2020-03-17",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1057,
+      "memberId": 26,
+      "bookId": 19,
+      "checkedOutAt": "2020-03-04",
+      "dueAt": "2020-03-18",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1058,
+      "memberId": 27,
+      "bookId": 20,
+      "checkedOutAt": "2020-03-05",
+      "dueAt": "2020-03-19",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1059,
+      "memberId": 28,
+      "bookId": 21,
+      "checkedOutAt": "2020-03-06",
+      "dueAt": "2020-03-20",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1060,
+      "memberId": 29,
+      "bookId": 22,
+      "checkedOutAt": "2020-03-07",
+      "dueAt": "2020-03-21",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1061,
+      "memberId": 30,
+      "bookId": 23,
+      "checkedOutAt": "2020-03-08",
+      "dueAt": "2020-03-22",
+      "returnedAt": null,
+      "renewalCount": 0,
+      "status": "ACTIVE"
+    },
+    {
+      "id": 1062,
+      "memberId": 4,
+      "bookId": 9,
+      "checkedOutAt": "2020-01-05",
+      "dueAt": "2020-01-19",
+      "returnedAt": "2020-01-10",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1063,
+      "memberId": 11,
+      "bookId": 20,
+      "checkedOutAt": "2020-01-08",
+      "dueAt": "2020-01-22",
+      "returnedAt": "2020-01-14",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1064,
+      "memberId": 18,
+      "bookId": 31,
+      "checkedOutAt": "2020-01-11",
+      "dueAt": "2020-01-25",
+      "returnedAt": "2020-01-18",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1065,
+      "memberId": 25,
+      "bookId": 42,
+      "checkedOutAt": "2020-01-14",
+      "dueAt": "2020-01-28",
+      "returnedAt": "2020-01-22",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1066,
+      "memberId": 2,
+      "bookId": 3,
+      "checkedOutAt": "2020-01-17",
+      "dueAt": "2020-01-31",
+      "returnedAt": "2020-01-26",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1067,
+      "memberId": 9,
+      "bookId": 14,
+      "checkedOutAt": "2020-01-20",
+      "dueAt": "2020-02-03",
+      "returnedAt": "2020-01-30",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1068,
+      "memberId": 16,
+      "bookId": 25,
+      "checkedOutAt": "2020-01-23",
+      "dueAt": "2020-02-06",
+      "returnedAt": "2020-02-03",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1069,
+      "memberId": 23,
+      "bookId": 36,
+      "checkedOutAt": "2020-01-26",
+      "dueAt": "2020-02-09",
+      "returnedAt": "2020-02-07",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1070,
+      "memberId": 30,
+      "bookId": 47,
+      "checkedOutAt": "2020-01-29",
+      "dueAt": "2020-02-12",
+      "returnedAt": "2020-02-11",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1071,
+      "memberId": 7,
+      "bookId": 8,
+      "checkedOutAt": "2020-02-01",
+      "dueAt": "2020-02-15",
+      "returnedAt": "2020-02-15",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1072,
+      "memberId": 14,
+      "bookId": 19,
+      "checkedOutAt": "2020-02-04",
+      "dueAt": "2020-02-18",
+      "returnedAt": "2020-02-19",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1073,
+      "memberId": 21,
+      "bookId": 30,
+      "checkedOutAt": "2020-02-07",
+      "dueAt": "2020-02-21",
+      "returnedAt": "2020-02-23",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1074,
+      "memberId": 28,
+      "bookId": 41,
+      "checkedOutAt": "2020-02-10",
+      "dueAt": "2020-02-24",
+      "returnedAt": "2020-02-27",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1075,
+      "memberId": 5,
+      "bookId": 2,
+      "checkedOutAt": "2020-02-13",
+      "dueAt": "2020-02-27",
+      "returnedAt": "2020-03-02",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1076,
+      "memberId": 12,
+      "bookId": 13,
+      "checkedOutAt": "2020-02-16",
+      "dueAt": "2020-03-01",
+      "returnedAt": "2020-03-06",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1077,
+      "memberId": 19,
+      "bookId": 24,
+      "checkedOutAt": "2020-01-05",
+      "dueAt": "2020-01-19",
+      "returnedAt": "2020-01-25",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1078,
+      "memberId": 26,
+      "bookId": 35,
+      "checkedOutAt": "2020-01-08",
+      "dueAt": "2020-01-22",
+      "returnedAt": "2020-01-13",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1079,
+      "memberId": 3,
+      "bookId": 46,
+      "checkedOutAt": "2020-01-11",
+      "dueAt": "2020-01-25",
+      "returnedAt": "2020-01-17",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1080,
+      "memberId": 10,
+      "bookId": 7,
+      "checkedOutAt": "2020-01-14",
+      "dueAt": "2020-01-28",
+      "returnedAt": "2020-01-21",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1081,
+      "memberId": 17,
+      "bookId": 18,
+      "checkedOutAt": "2020-01-17",
+      "dueAt": "2020-01-31",
+      "returnedAt": "2020-01-25",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1082,
+      "memberId": 24,
+      "bookId": 29,
+      "checkedOutAt": "2020-01-20",
+      "dueAt": "2020-02-03",
+      "returnedAt": "2020-01-29",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1083,
+      "memberId": 1,
+      "bookId": 40,
+      "checkedOutAt": "2020-01-23",
+      "dueAt": "2020-02-06",
+      "returnedAt": "2020-02-02",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1084,
+      "memberId": 8,
+      "bookId": 1,
+      "checkedOutAt": "2020-01-26",
+      "dueAt": "2020-02-09",
+      "returnedAt": "2020-02-06",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1085,
+      "memberId": 15,
+      "bookId": 12,
+      "checkedOutAt": "2020-01-29",
+      "dueAt": "2020-02-12",
+      "returnedAt": "2020-02-10",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1086,
+      "memberId": 22,
+      "bookId": 23,
+      "checkedOutAt": "2020-02-01",
+      "dueAt": "2020-02-15",
+      "returnedAt": "2020-02-14",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1087,
+      "memberId": 29,
+      "bookId": 34,
+      "checkedOutAt": "2020-02-04",
+      "dueAt": "2020-02-18",
+      "returnedAt": "2020-02-18",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1088,
+      "memberId": 6,
+      "bookId": 45,
+      "checkedOutAt": "2020-02-07",
+      "dueAt": "2020-02-21",
+      "returnedAt": "2020-02-22",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1089,
+      "memberId": 13,
+      "bookId": 6,
+      "checkedOutAt": "2020-02-10",
+      "dueAt": "2020-02-24",
+      "returnedAt": "2020-02-26",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1090,
+      "memberId": 20,
+      "bookId": 17,
+      "checkedOutAt": "2020-02-13",
+      "dueAt": "2020-02-27",
+      "returnedAt": "2020-03-01",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1091,
+      "memberId": 27,
+      "bookId": 28,
+      "checkedOutAt": "2020-02-16",
+      "dueAt": "2020-03-01",
+      "returnedAt": "2020-03-05",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1092,
+      "memberId": 4,
+      "bookId": 39,
+      "checkedOutAt": "2020-01-05",
+      "dueAt": "2020-01-19",
+      "returnedAt": "2020-01-24",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1093,
+      "memberId": 11,
+      "bookId": 50,
+      "checkedOutAt": "2020-01-08",
+      "dueAt": "2020-01-22",
+      "returnedAt": "2020-01-28",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1094,
+      "memberId": 18,
+      "bookId": 11,
+      "checkedOutAt": "2020-01-11",
+      "dueAt": "2020-01-25",
+      "returnedAt": "2020-01-16",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1095,
+      "memberId": 25,
+      "bookId": 22,
+      "checkedOutAt": "2020-01-14",
+      "dueAt": "2020-01-28",
+      "returnedAt": "2020-01-20",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1096,
+      "memberId": 2,
+      "bookId": 33,
+      "checkedOutAt": "2020-01-17",
+      "dueAt": "2020-01-31",
+      "returnedAt": "2020-01-24",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1097,
+      "memberId": 9,
+      "bookId": 44,
+      "checkedOutAt": "2020-01-20",
+      "dueAt": "2020-02-03",
+      "returnedAt": "2020-01-28",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1098,
+      "memberId": 16,
+      "bookId": 5,
+      "checkedOutAt": "2020-01-23",
+      "dueAt": "2020-02-06",
+      "returnedAt": "2020-02-01",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1099,
+      "memberId": 23,
+      "bookId": 16,
+      "checkedOutAt": "2020-01-26",
+      "dueAt": "2020-02-09",
+      "returnedAt": "2020-02-05",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1100,
+      "memberId": 30,
+      "bookId": 27,
+      "checkedOutAt": "2020-01-29",
+      "dueAt": "2020-02-12",
+      "returnedAt": "2020-02-09",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1101,
+      "memberId": 7,
+      "bookId": 38,
+      "checkedOutAt": "2020-02-01",
+      "dueAt": "2020-02-15",
+      "returnedAt": "2020-02-13",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1102,
+      "memberId": 14,
+      "bookId": 49,
+      "checkedOutAt": "2020-02-04",
+      "dueAt": "2020-02-18",
+      "returnedAt": "2020-02-17",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1103,
+      "memberId": 21,
+      "bookId": 10,
+      "checkedOutAt": "2020-02-07",
+      "dueAt": "2020-02-21",
+      "returnedAt": "2020-02-21",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1104,
+      "memberId": 28,
+      "bookId": 21,
+      "checkedOutAt": "2020-02-10",
+      "dueAt": "2020-02-24",
+      "returnedAt": "2020-02-25",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1105,
+      "memberId": 5,
+      "bookId": 32,
+      "checkedOutAt": "2020-02-13",
+      "dueAt": "2020-02-27",
+      "returnedAt": "2020-02-29",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1106,
+      "memberId": 12,
+      "bookId": 43,
+      "checkedOutAt": "2020-02-16",
+      "dueAt": "2020-03-01",
+      "returnedAt": "2020-03-04",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1107,
+      "memberId": 19,
+      "bookId": 4,
+      "checkedOutAt": "2020-01-05",
+      "dueAt": "2020-01-19",
+      "returnedAt": "2020-01-23",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1108,
+      "memberId": 26,
+      "bookId": 15,
+      "checkedOutAt": "2020-01-08",
+      "dueAt": "2020-01-22",
+      "returnedAt": "2020-01-27",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1109,
+      "memberId": 3,
+      "bookId": 26,
+      "checkedOutAt": "2020-01-11",
+      "dueAt": "2020-01-25",
+      "returnedAt": "2020-01-31",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1110,
+      "memberId": 10,
+      "bookId": 37,
+      "checkedOutAt": "2020-01-14",
+      "dueAt": "2020-01-28",
+      "returnedAt": "2020-01-19",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1111,
+      "memberId": 17,
+      "bookId": 48,
+      "checkedOutAt": "2020-01-17",
+      "dueAt": "2020-01-31",
+      "returnedAt": "2020-01-23",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1112,
+      "memberId": 24,
+      "bookId": 9,
+      "checkedOutAt": "2020-01-20",
+      "dueAt": "2020-02-03",
+      "returnedAt": "2020-01-27",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1113,
+      "memberId": 1,
+      "bookId": 20,
+      "checkedOutAt": "2020-01-23",
+      "dueAt": "2020-02-06",
+      "returnedAt": "2020-01-31",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1114,
+      "memberId": 8,
+      "bookId": 31,
+      "checkedOutAt": "2020-01-26",
+      "dueAt": "2020-02-09",
+      "returnedAt": "2020-02-04",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1115,
+      "memberId": 15,
+      "bookId": 42,
+      "checkedOutAt": "2020-01-29",
+      "dueAt": "2020-02-12",
+      "returnedAt": "2020-02-08",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1116,
+      "memberId": 22,
+      "bookId": 3,
+      "checkedOutAt": "2020-02-01",
+      "dueAt": "2020-02-15",
+      "returnedAt": "2020-02-12",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1117,
+      "memberId": 29,
+      "bookId": 14,
+      "checkedOutAt": "2020-02-04",
+      "dueAt": "2020-02-18",
+      "returnedAt": "2020-02-16",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1118,
+      "memberId": 6,
+      "bookId": 25,
+      "checkedOutAt": "2020-02-07",
+      "dueAt": "2020-02-21",
+      "returnedAt": "2020-02-20",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1119,
+      "memberId": 13,
+      "bookId": 36,
+      "checkedOutAt": "2020-02-10",
+      "dueAt": "2020-02-24",
+      "returnedAt": "2020-02-24",
+      "renewalCount": 1,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1120,
+      "memberId": 20,
+      "bookId": 47,
+      "checkedOutAt": "2020-02-13",
+      "dueAt": "2020-02-27",
+      "returnedAt": "2020-02-28",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    },
+    {
+      "id": 1121,
+      "memberId": 27,
+      "bookId": 8,
+      "checkedOutAt": "2020-02-16",
+      "dueAt": "2020-03-01",
+      "returnedAt": "2020-03-03",
+      "renewalCount": 0,
+      "status": "RETURNED"
+    }
+  ],
+  "fines": [
+    {
+      "loanId": 1003,
+      "memberId": 6,
+      "bookId": 8,
+      "daysOverdue": 5,
+      "fineCents": 250,
+      "asOf": "2020-03-10"
+    },
+    {
+      "loanId": 1013,
+      "memberId": 11,
+      "bookId": 18,
+      "daysOverdue": 36,
+      "fineCents": 1800,
+      "asOf": "2020-03-10"
+    },
+    {
+      "loanId": 1014,
+      "memberId": 11,
+      "bookId": 19,
+      "daysOverdue": 9,
+      "fineCents": 450,
+      "asOf": "2020-03-10"
+    }
+  ]
+}

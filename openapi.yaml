@@ -1,0 +1,2346 @@
+openapi: 3.1.0
+info:
+  title: Library Modernization Program API (Aggregate)
+  version: 1.0.0
+  description: Generated aggregate of all service OpenAPI 3.1 contracts. All public routes are exposed through api-gateway
+    on http://localhost:8080; per-service servers are documented in contracts/openapi/*.yaml. Solo self-authored proof-of-concept
+    with fictional library data.
+  contact:
+    name: Library Modernization Program (solo proof-of-concept)
+    email: library-modernization@example.test
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+- url: http://localhost:8080
+  description: Local api-gateway
+tags:
+- name: Catalog
+  description: Public catalog read operations
+- name: Internal
+  description: Service-to-service copy reservation (internal token required)
+- name: Members
+  description: Member lookup and active loans
+- name: Loans
+  description: Loan lookup, overdue projection and librarian mutations
+- name: MemberSelfService
+  description: Member-scoped endpoints deriving identity from JWT memberId claim
+- name: Fines
+  description: Fine listing, calculation, batch parity, import and reconciliation
+- name: Notifications
+  description: Notification history and read-state management
+- name: GatewayControl
+  description: Librarian-only strangler parallel-run diff report
+- name: Health
+  description: Service health and provider information
+- name: Retrieval
+  description: RAG retrieval with citations
+- name: Generation
+  description: Cited modernization draft generators
+- name: Review
+  description: Artifact listing, retrieval and human approval workflow
+- name: Evaluation
+  description: Latest measured evaluation report
+paths:
+  /api/v1/catalog/books:
+    get:
+      operationId: searchBooks
+      tags:
+      - Catalog
+      summary: Search books with pagination
+      description: Case-insensitive substring search across title, author or ISBN. Results are sorted by bookId ascending.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Search text; empty matches all books.
+        schema:
+          type: string
+          default: ''
+      - name: field
+        in: query
+        required: false
+        description: Field to search.
+        schema:
+          type: string
+          enum:
+          - all
+          - title
+          - author
+          - isbn
+          default: all
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+      responses:
+        '200':
+          description: Paged catalog search result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/catalog_PagedBooksResponse'
+        '400':
+          $ref: '#/components/responses/catalog_BadRequest'
+        '401':
+          $ref: '#/components/responses/catalog_Unauthorized'
+  /api/v1/catalog/books/{bookId}:
+    get:
+      operationId: getBook
+      tags:
+      - Catalog
+      summary: Get a book by id
+      description: Returns full catalog details including copies total and available.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/catalog_BookId'
+      responses:
+        '200':
+          description: Book details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/catalog_BookResponse'
+        '400':
+          $ref: '#/components/responses/catalog_BadRequest'
+        '401':
+          $ref: '#/components/responses/catalog_Unauthorized'
+        '404':
+          $ref: '#/components/responses/catalog_NotFound'
+  /api/v1/catalog/books/{bookId}/availability:
+    get:
+      operationId: getBookAvailability
+      tags:
+      - Catalog
+      summary: Get copy availability for a book
+      description: Returns copies available and a boolean availability flag.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/catalog_BookId'
+      responses:
+        '200':
+          description: Availability summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/catalog_BookAvailabilityResponse'
+        '400':
+          $ref: '#/components/responses/catalog_BadRequest'
+        '401':
+          $ref: '#/components/responses/catalog_Unauthorized'
+        '404':
+          $ref: '#/components/responses/catalog_NotFound'
+  /internal/catalog/books/{bookId}:
+    get:
+      operationId: internalGetBook
+      tags:
+      - Internal
+      summary: Internal read of a book
+      description: Used by circulation-service to validate checkout rules in the documented order.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/catalog_BookId'
+      - $ref: '#/components/parameters/catalog_InternalToken'
+      responses:
+        '200':
+          description: Book details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/catalog_BookResponse'
+        '403':
+          $ref: '#/components/responses/catalog_Forbidden'
+        '404':
+          $ref: '#/components/responses/catalog_NotFound'
+  /internal/catalog/books/{bookId}/reserve:
+    post:
+      operationId: reserveBookCopy
+      tags:
+      - Internal
+      summary: Atomically reserve one copy
+      description: Locks the book row, decrements copiesAvailable if positive, or returns 409 BOOK_UNAVAILABLE.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/catalog_BookId'
+      - $ref: '#/components/parameters/catalog_InternalToken'
+      responses:
+        '200':
+          description: Book after reservation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/catalog_BookResponse'
+        '403':
+          $ref: '#/components/responses/catalog_Forbidden'
+        '404':
+          $ref: '#/components/responses/catalog_NotFound'
+        '409':
+          description: No copy available (BOOK_UNAVAILABLE)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/catalog_ProblemDetails'
+  /internal/catalog/books/{bookId}/release:
+    post:
+      operationId: releaseBookCopy
+      tags:
+      - Internal
+      summary: Release one reserved copy
+      description: Increments copiesAvailable, clamped at copiesTotal.
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/catalog_BookId'
+      - $ref: '#/components/parameters/catalog_InternalToken'
+      responses:
+        '200':
+          description: Book after release
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/catalog_BookResponse'
+        '403':
+          $ref: '#/components/responses/catalog_Forbidden'
+        '404':
+          $ref: '#/components/responses/catalog_NotFound'
+  /api/v1/circulation/members/{memberId}:
+    get:
+      operationId: getMember
+      tags:
+      - Members
+      summary: Get member with active loan count
+      description: Librarian-only member lookup including activeLoanCount, activeLoanLimit=5 and canBorrow.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/circulation_MemberId'
+      responses:
+        '200':
+          description: Member summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_MemberResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+        '404':
+          $ref: '#/components/responses/circulation_NotFound'
+  /api/v1/circulation/members/{memberId}/loans:
+    get:
+      operationId: getMemberLoans
+      tags:
+      - Members
+      summary: List active loans for a member
+      description: Librarian-only paginated active loans sorted by loanId ascending.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/circulation_MemberId'
+      - $ref: '#/components/parameters/circulation_Page'
+      - $ref: '#/components/parameters/circulation_Size'
+      responses:
+        '200':
+          description: Paged active loans
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_PagedLoansResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+        '404':
+          $ref: '#/components/responses/circulation_NotFound'
+  /api/v1/circulation/me/loans:
+    get:
+      operationId: getMyLoans
+      tags:
+      - MemberSelfService
+      summary: List active loans for the authenticated member
+      description: Derives the member id from the JWT memberId claim (or member-NNN username) and ignores other members.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/circulation_Page'
+      - $ref: '#/components/parameters/circulation_Size'
+      responses:
+        '200':
+          description: Paged active loans for caller
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_PagedLoansResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+  /api/v1/circulation/loans/overdue:
+    get:
+      operationId: getOverdueLoans
+      tags:
+      - Loans
+      summary: List overdue active loans as of a date
+      description: Returns active loans with dueAt before asOf sorted by dueAt then loanId, with daysOverdue and capped fineCents.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: asOf
+        in: query
+        required: true
+        description: ISO date (YYYY-MM-DD)
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Overdue list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_OverdueResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+  /api/v1/circulation/loans/{loanId}:
+    get:
+      operationId: getLoan
+      tags:
+      - Loans
+      summary: Get a loan by id
+      description: Librarian-only loan lookup with book title snapshot.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/circulation_LoanId'
+      responses:
+        '200':
+          description: Loan details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_LoanResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+        '404':
+          $ref: '#/components/responses/circulation_NotFound'
+  /api/v1/circulation/loans/checkout:
+    post:
+      operationId: checkoutBook
+      tags:
+      - Loans
+      summary: Check out a book to a member
+      description: 'Librarian-only. Enumeration order: member exists, book exists, active limit (<5), no duplicate active
+        loan for same book, copy available. Reserves a catalog copy, creates the loan and outbox LoanCheckedOut event in one
+        local transaction. Reusing the same Idempotency-Key and body replays the original 201 response.
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/circulation_IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/circulation_CheckoutRequest'
+      responses:
+        '201':
+          description: Loan created (or replayed idempotent response)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_LoanResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+        '404':
+          $ref: '#/components/responses/circulation_NotFound'
+        '409':
+          description: Domain conflict or idempotency conflict (LOAN_LIMIT_REACHED, ALREADY_ACTIVE_LOAN, BOOK_UNAVAILABLE,
+            IDEMPOTENCY_KEY_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/circulation_ProblemDetails'
+  /api/v1/circulation/loans/{loanId}/return:
+    post:
+      operationId: returnLoan
+      tags:
+      - Loans
+      summary: Return an active loan
+      description: Librarian-only. Marks an active loan RETURNED, releases the catalog copy and appends LoanReturned to the
+        outbox.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/circulation_LoanId'
+      - $ref: '#/components/parameters/circulation_IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/circulation_LoanActionRequest'
+      responses:
+        '200':
+          description: Loan returned (or replayed idempotent response)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_LoanResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+        '404':
+          $ref: '#/components/responses/circulation_NotFound'
+        '409':
+          description: LOAN_NOT_ACTIVE or IDEMPOTENCY_KEY_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/circulation_ProblemDetails'
+  /api/v1/circulation/loans/{loanId}/renew:
+    post:
+      operationId: renewLoan
+      tags:
+      - Loans
+      summary: Renew an active, non-overdue loan once
+      description: 'Librarian-only. Order: loan exists, ACTIVE, not overdue (dueAt >= asOf), renewalCount < 1. Adds 14 days
+        and emits LoanRenewed.'
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/circulation_LoanId'
+      - $ref: '#/components/parameters/circulation_IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/circulation_LoanActionRequest'
+      responses:
+        '200':
+          description: Loan renewed (or replayed idempotent response)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/circulation_LoanResponse'
+        '400':
+          $ref: '#/components/responses/circulation_BadRequest'
+        '401':
+          $ref: '#/components/responses/circulation_Unauthorized'
+        '403':
+          $ref: '#/components/responses/circulation_Forbidden'
+        '404':
+          $ref: '#/components/responses/circulation_NotFound'
+        '409':
+          description: LOAN_NOT_ACTIVE, LOAN_OVERDUE, RENEWAL_LIMIT_REACHED or IDEMPOTENCY_KEY_CONFLICT
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/circulation_ProblemDetails'
+  /api/v1/fines:
+    get:
+      operationId: listFines
+      tags:
+      - Fines
+      summary: List fines with pagination
+      description: Librarian-only list sorted by asOf ascending then loanId ascending, optionally filtered by memberId.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: memberId
+        in: query
+        required: false
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/fines_Page'
+      - $ref: '#/components/parameters/fines_Size'
+      responses:
+        '200':
+          description: Paged fines
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fines_PagedFinesResponse'
+        '400':
+          $ref: '#/components/responses/fines_BadRequest'
+        '401':
+          $ref: '#/components/responses/fines_Unauthorized'
+        '403':
+          $ref: '#/components/responses/fines_Forbidden'
+  /api/v1/fines/me:
+    get:
+      operationId: listMyFines
+      tags:
+      - Fines
+      summary: List fines for the authenticated member
+      description: Derives member id from the JWT memberId claim and returns only that member's fines.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/fines_Page'
+      - $ref: '#/components/parameters/fines_Size'
+      responses:
+        '200':
+          description: Paged fines for caller
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fines_PagedFinesResponse'
+        '400':
+          $ref: '#/components/responses/fines_BadRequest'
+        '401':
+          $ref: '#/components/responses/fines_Unauthorized'
+        '403':
+          $ref: '#/components/responses/fines_Forbidden'
+  /api/v1/fines/reconciliation:
+    get:
+      operationId: reconcileFines
+      tags:
+      - Fines
+      summary: Reconcile persisted fines against projected overdue loans
+      description: Compares persisted fine rows for asOf with fines recomputed from loan_projection using the COBOL rule.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: asOf
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Reconciliation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fines_ReconciliationResponse'
+        '400':
+          $ref: '#/components/responses/fines_BadRequest'
+        '401':
+          $ref: '#/components/responses/fines_Unauthorized'
+        '403':
+          $ref: '#/components/responses/fines_Forbidden'
+  /api/v1/fines/batch-preview:
+    post:
+      operationId: previewBatch
+      tags:
+      - Fines
+      summary: Preview fixed-width loans.dat through the modern fine rule
+      description: Read-only parity endpoint accepting the exact COBOL loans.dat layout and returning one fine per detail
+        record plus summary totals.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/fines_BatchPreviewRequest'
+      responses:
+        '200':
+          description: Preview result matching FINESCALC output
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fines_BatchPreviewResponse'
+        '400':
+          $ref: '#/components/responses/fines_BadRequest'
+        '401':
+          $ref: '#/components/responses/fines_Unauthorized'
+        '403':
+          $ref: '#/components/responses/fines_Forbidden'
+  /api/v1/fines/calculate:
+    post:
+      operationId: calculateFines
+      tags:
+      - Fines
+      summary: Calculate and persist overdue fines from the loan projection
+      description: Computes fines as of asOf (or system clock if omitted) for ACTIVE projected loans due before asOf, persists
+        new rows and emits FineRecorded events. Idempotency-Key required.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/fines_IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/fines_CalculateFinesRequest'
+      responses:
+        '200':
+          description: Calculation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fines_CalculateFinesResponse'
+        '400':
+          $ref: '#/components/responses/fines_BadRequest'
+        '401':
+          $ref: '#/components/responses/fines_Unauthorized'
+        '403':
+          $ref: '#/components/responses/fines_Forbidden'
+        '409':
+          $ref: '#/components/responses/fines_Conflict'
+  /api/v1/fines/import:
+    post:
+      operationId: importFines
+      tags:
+      - Fines
+      summary: Import fixed-width fines.dat records
+      description: 'Parses 32-character fixed-width fine lines, validates loan/member/book against loan_projection, skips
+        duplicate (loanId, asOf), persists new fines and emits FineRecorded events. Transactional; Idempotency-Key required.
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/fines_IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/fines_ImportFinesRequest'
+      responses:
+        '200':
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fines_ImportFinesResponse'
+        '400':
+          $ref: '#/components/responses/fines_BadRequest'
+        '401':
+          $ref: '#/components/responses/fines_Unauthorized'
+        '403':
+          $ref: '#/components/responses/fines_Forbidden'
+        '409':
+          $ref: '#/components/responses/fines_Conflict'
+  /api/v1/notifications:
+    get:
+      operationId: listAllNotifications
+      tags:
+      - Notifications
+      summary: List notifications with optional member filter
+      description: Librarian-only notification history sorted newest first.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: memberId
+        in: query
+        required: false
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/notification_Page'
+      - $ref: '#/components/parameters/notification_Size'
+      responses:
+        '200':
+          description: Paged notifications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/notification_PagedNotificationsResponse'
+        '400':
+          $ref: '#/components/responses/notification_BadRequest'
+        '401':
+          $ref: '#/components/responses/notification_Unauthorized'
+        '403':
+          $ref: '#/components/responses/notification_Forbidden'
+  /api/v1/notifications/me:
+    get:
+      operationId: listMyNotifications
+      tags:
+      - Notifications
+      summary: List notifications for the authenticated member
+      description: Derives member id from JWT memberId claim; returns only that member's notifications.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/notification_Page'
+      - $ref: '#/components/parameters/notification_Size'
+      responses:
+        '200':
+          description: Paged notifications for caller
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/notification_PagedNotificationsResponse'
+        '400':
+          $ref: '#/components/responses/notification_BadRequest'
+        '401':
+          $ref: '#/components/responses/notification_Unauthorized'
+        '403':
+          $ref: '#/components/responses/notification_Forbidden'
+  /api/v1/notifications/{id}/read:
+    patch:
+      operationId: updateNotificationReadState
+      tags:
+      - Notifications
+      summary: Update read flag using _rev optimistic locking
+      description: Librarians may update any notification; members may update only their own. A stale revision returns 409
+        REVISION_CONFLICT.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Notification document id (notif-<eventId>)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/notification_MarkReadRequest'
+      responses:
+        '200':
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/notification_NotificationResponse'
+        '400':
+          $ref: '#/components/responses/notification_BadRequest'
+        '401':
+          $ref: '#/components/responses/notification_Unauthorized'
+        '403':
+          $ref: '#/components/responses/notification_Forbidden'
+        '404':
+          $ref: '#/components/responses/notification_NotFound'
+        '409':
+          description: Stale _rev revision (REVISION_CONFLICT)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/notification_ProblemDetails'
+  /api/v1/gateway/parallel-run/diffs:
+    get:
+      operationId: getParallelRunDiffs
+      tags:
+      - GatewayControl
+      summary: Get recorded parallel-run comparison diffs
+      description: Librarian-only in-memory report of normalized modern-vs-legacy response comparisons recorded while domains
+        run in parallel mode.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Parallel-run summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/gateway_ParallelRunSummary'
+        '401':
+          $ref: '#/components/responses/gateway_Unauthorized'
+        '403':
+          $ref: '#/components/responses/gateway_Forbidden'
+    delete:
+      operationId: clearParallelRunDiffs
+      tags:
+      - GatewayControl
+      summary: Clear recorded parallel-run comparison diffs
+      description: Resets in-memory comparison counters and diff buffer.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Empty parallel-run summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/gateway_ParallelRunSummary'
+        '401':
+          $ref: '#/components/responses/gateway_Unauthorized'
+        '403':
+          $ref: '#/components/responses/gateway_Forbidden'
+  /api/v1/ai/health:
+    get:
+      operationId: aiHealth
+      tags:
+      - Health
+      summary: Health and active provider metadata
+      description: Returns service status, configured provider/model, vector store type and indexed chunk count.
+      security: []
+      responses:
+        '200':
+          description: Service health
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_AiHealthResponse'
+  /api/v1/ai/retrieve:
+    post:
+      operationId: retrieveContext
+      tags:
+      - Retrieval
+      summary: Retrieve cited source chunks
+      description: Hybrid/vector + lexical retrieval over the indexed legacy and target repository artifacts.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ai_RetrieveRequest'
+      responses:
+        '200':
+          description: Ranked retrieval results with file/line metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_RetrieveResponse'
+        '400':
+          $ref: '#/components/responses/ai_BadRequest'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+  /api/v1/ai/generate/assessment:
+    post:
+      operationId: generateAssessmentDraft
+      tags:
+      - Generation
+      summary: Draft a 6R assessment with risks, dependencies and citations
+      description: Produces a DRAFT artifact; requires human approval before acceptance.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ai_GenerateRequest'
+      responses:
+        '200':
+          description: Stored draft artifact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_Artifact'
+        '400':
+          $ref: '#/components/responses/ai_BadRequest'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+        '503':
+          $ref: '#/components/responses/ai_ServiceUnavailable'
+  /api/v1/ai/generate/openapi:
+    post:
+      operationId: generateOpenApiDraft
+      tags:
+      - Generation
+      summary: Draft an OpenAPI 3.1 specification from legacy endpoints/forms
+      description: Draft is schema-validated and compared against the committed target spec; stored as DRAFT.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ai_GenerateRequest'
+      responses:
+        '200':
+          description: Stored draft artifact
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_Artifact'
+        '400':
+          $ref: '#/components/responses/ai_BadRequest'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+        '503':
+          $ref: '#/components/responses/ai_ServiceUnavailable'
+  /api/v1/ai/generate/java-scaffold:
+    post:
+      operationId: generateJavaScaffoldDraft
+      tags:
+      - Generation
+      summary: Draft a Spring Boot controller/service/DTO/test scaffold
+      description: Generated files are written to an isolated temporary directory, compiled and tested before the draft is
+        stored. Never written into the repository.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ai_GenerateRequest'
+      responses:
+        '200':
+          description: Stored draft artifact with compile/test validation summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_Artifact'
+        '400':
+          $ref: '#/components/responses/ai_BadRequest'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+        '503':
+          $ref: '#/components/responses/ai_ServiceUnavailable'
+  /api/v1/ai/generate/cobol-fines:
+    post:
+      operationId: generateCobolFinesParityDraft
+      tags:
+      - Generation
+      summary: Explain COBOL fines rules and draft Java parity implementation/tests
+      description: Draft Java implementation is validated against the golden fine scenario outputs; stored as DRAFT.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ai_GenerateRequest'
+      responses:
+        '200':
+          description: Stored draft artifact with golden parity validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_Artifact'
+        '400':
+          $ref: '#/components/responses/ai_BadRequest'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+        '503':
+          $ref: '#/components/responses/ai_ServiceUnavailable'
+  /api/v1/ai/artifacts:
+    get:
+      operationId: listArtifacts
+      tags:
+      - Review
+      summary: List generated artifacts with optional filters
+      description: Returns newest artifacts first; drafts and decisions are immutable audit records.
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: capability
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - assessment
+          - openapi
+          - java-scaffold
+          - cobol-fines
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - APPROVED
+          - REJECTED
+      - $ref: '#/components/parameters/ai_Page'
+      - $ref: '#/components/parameters/ai_Size'
+      responses:
+        '200':
+          description: Paged artifacts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_PagedArtifactsResponse'
+        '400':
+          $ref: '#/components/responses/ai_BadRequest'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+  /api/v1/ai/artifacts/{artifactId}:
+    get:
+      operationId: getArtifact
+      tags:
+      - Review
+      summary: Get one artifact with draft, citations, validation and decisions
+      description: Returns the full stored artifact record.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/ai_ArtifactId'
+      responses:
+        '200':
+          description: Artifact record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_Artifact'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+        '404':
+          $ref: '#/components/responses/ai_NotFound'
+  /api/v1/ai/artifacts/{artifactId}/decision:
+    post:
+      operationId: decideArtifact
+      tags:
+      - Review
+      summary: Approve or reject a DRAFT artifact with reviewer note
+      description: Appends an immutable human decision record. Only DRAFT artifacts can be decided; a second decision returns
+        409 ALREADY_DECIDED.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/ai_ArtifactId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ai_DecisionRequest'
+      responses:
+        '200':
+          description: Artifact after human decision
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_Artifact'
+        '400':
+          $ref: '#/components/responses/ai_BadRequest'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+        '404':
+          $ref: '#/components/responses/ai_NotFound'
+        '409':
+          description: Artifact already has a human decision (ALREADY_DECIDED)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ai_ProblemDetails'
+  /api/v1/ai/eval/latest:
+    get:
+      operationId: getLatestEval
+      tags:
+      - Evaluation
+      summary: Latest evaluation summary
+      description: Returns the latest stored evaluation report (metrics, provider, model, task counts) or 404 if no evaluation
+        has been run.
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Latest evaluation report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ai_EvalReport'
+        '401':
+          $ref: '#/components/responses/ai_Unauthorized'
+        '403':
+          $ref: '#/components/responses/ai_Forbidden'
+        '404':
+          $ref: '#/components/responses/ai_NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak OIDC access token with realm_access.roles.
+  schemas:
+    catalog_BookResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - author
+      - isbn
+      - publishedYear
+      - copiesTotal
+      - copiesAvailable
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        isbn:
+          type: string
+        publishedYear:
+          type: integer
+        copiesTotal:
+          type: integer
+          minimum: 1
+        copiesAvailable:
+          type: integer
+          minimum: 0
+    catalog_PagedBooksResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/catalog_BookResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    catalog_BookAvailabilityResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - bookId
+      - copiesAvailable
+      - available
+      properties:
+        bookId:
+          type: integer
+        copiesAvailable:
+          type: integer
+        available:
+          type: boolean
+    catalog_ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          examples:
+          - VALIDATION_ERROR
+          - BOOK_NOT_FOUND
+          - BOOK_UNAVAILABLE
+          - UNAUTHORIZED
+          - FORBIDDEN
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+    circulation_CheckoutRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - memberId
+      - bookId
+      properties:
+        memberId:
+          type: integer
+          minimum: 1
+        bookId:
+          type: integer
+          minimum: 1
+        asOf:
+          type: string
+          format: date
+          description: Optional business date; defaults to injected system clock. Golden scenarios always supply this.
+    circulation_LoanActionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        asOf:
+          type: string
+          format: date
+    circulation_MemberResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - email
+      - status
+      - activeLoanCount
+      - activeLoanLimit
+      - canBorrow
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          type: string
+        activeLoanCount:
+          type: integer
+        activeLoanLimit:
+          type: integer
+          examples:
+          - 5
+        canBorrow:
+          type: boolean
+    circulation_LoanResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - memberId
+      - bookId
+      - bookTitle
+      - checkedOutAt
+      - dueAt
+      - returnedAt
+      - renewalCount
+      - status
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: integer
+        bookId:
+          type: integer
+        bookTitle:
+          type: string
+        checkedOutAt:
+          type: string
+          format: date
+        dueAt:
+          type: string
+          format: date
+        returnedAt:
+          type:
+          - string
+          - 'null'
+          format: date
+        renewalCount:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - RETURNED
+    circulation_PagedLoansResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/circulation_LoanResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    circulation_OverdueItem:
+      type: object
+      additionalProperties: false
+      required:
+      - loanId
+      - memberId
+      - bookId
+      - dueAt
+      - daysOverdue
+      - fineCents
+      properties:
+        loanId:
+          type: integer
+        memberId:
+          type: integer
+        bookId:
+          type: integer
+        dueAt:
+          type: string
+          format: date
+        daysOverdue:
+          type: integer
+          minimum: 1
+        fineCents:
+          type: integer
+          minimum: 50
+          maximum: 2000
+    circulation_OverdueResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - asOf
+      - items
+      properties:
+        asOf:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/circulation_OverdueItem'
+    circulation_ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+    fines_FineResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - loanId
+      - memberId
+      - bookId
+      - daysOverdue
+      - fineCents
+      - asOf
+      properties:
+        loanId:
+          type: integer
+        memberId:
+          type: integer
+        bookId:
+          type: integer
+        daysOverdue:
+          type: integer
+          minimum: 0
+        fineCents:
+          type: integer
+          minimum: 0
+          maximum: 2000
+        asOf:
+          type: string
+          format: date
+    fines_PagedFinesResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/fines_FineResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    fines_BatchPreviewRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - loansData
+      properties:
+        loansData:
+          type: string
+          description: Full fixed-width loans.dat content (H<YYYYMMDD> header + 25-char D records).
+    fines_BatchSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - totalRecords
+      - overdueRecords
+      - totalFineCents
+      properties:
+        totalRecords:
+          type: integer
+        overdueRecords:
+          type: integer
+        totalFineCents:
+          type: integer
+    fines_BatchPreviewResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - asOf
+      - fines
+      - summary
+      properties:
+        asOf:
+          type: string
+          format: date
+        fines:
+          type: array
+          items:
+            $ref: '#/components/schemas/fines_FineResponse'
+        summary:
+          $ref: '#/components/schemas/fines_BatchSummary'
+    fines_CalculateFinesRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        asOf:
+          type: string
+          format: date
+    fines_CalculateFinesResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - asOf
+      - items
+      - calculated
+      - persisted
+      properties:
+        asOf:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/fines_FineResponse'
+        calculated:
+          type: integer
+        persisted:
+          type: integer
+    fines_ImportFinesRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - finesData
+      properties:
+        finesData:
+          type: string
+          description: Fixed-width fines.dat content (32-char F records).
+    fines_ImportFinesResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - imported
+      - skipped
+      - items
+      properties:
+        imported:
+          type: integer
+        skipped:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/fines_FineResponse'
+    fines_Mismatch:
+      type: object
+      additionalProperties: false
+      required:
+      - computed
+      - persisted
+      properties:
+        computed:
+          $ref: '#/components/schemas/fines_FineResponse'
+        persisted:
+          $ref: '#/components/schemas/fines_FineResponse'
+    fines_ReconciliationResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - asOf
+      - computedCount
+      - persistedCount
+      - matched
+      - missing
+      - extra
+      - mismatched
+      - totalComputedCents
+      - totalPersistedCents
+      properties:
+        asOf:
+          type: string
+          format: date
+        computedCount:
+          type: integer
+        persistedCount:
+          type: integer
+        matched:
+          type: boolean
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/fines_FineResponse'
+        extra:
+          type: array
+          items:
+            $ref: '#/components/schemas/fines_FineResponse'
+        mismatched:
+          type: array
+          items:
+            $ref: '#/components/schemas/fines_Mismatch'
+        totalComputedCents:
+          type: integer
+        totalPersistedCents:
+          type: integer
+    fines_ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+    notification_NotificationResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - revision
+      - memberId
+      - loanId
+      - eventType
+      - title
+      - message
+      - createdAt
+      - read
+      properties:
+        id:
+          type: string
+        revision:
+          type: string
+          description: Current document _rev used for optimistic locking on read-state updates.
+        memberId:
+          type: integer
+        loanId:
+          type: integer
+        eventType:
+          type: string
+          examples:
+          - LoanCheckedOut
+          - LoanReturned
+          - LoanRenewed
+          - FineRecorded
+        title:
+          type: string
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        read:
+          type: boolean
+    notification_PagedNotificationsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/notification_NotificationResponse'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    notification_MarkReadRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - read
+      - revision
+      properties:
+        read:
+          type: boolean
+        revision:
+          type: string
+          description: Expected current _rev value for optimistic locking.
+          examples:
+          - 1-cloudant
+    notification_ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+    gateway_ParallelDiff:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - createdAt
+      - method
+      - path
+      - modernStatus
+      - legacyStatus
+      - matched
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        method:
+          type: string
+        path:
+          type: string
+        query:
+          type:
+          - string
+          - 'null'
+        correlationId:
+          type:
+          - string
+          - 'null'
+        modernStatus:
+          type: integer
+        legacyStatus:
+          type: integer
+        matched:
+          type: boolean
+        mismatch:
+          type:
+          - string
+          - 'null'
+    gateway_ParallelRunSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - totalComparisons
+      - mismatchCount
+      - retainedDiffs
+      - diffs
+      properties:
+        totalComparisons:
+          type: integer
+        mismatchCount:
+          type: integer
+        retainedDiffs:
+          type: integer
+        diffs:
+          type: array
+          items:
+            $ref: '#/components/schemas/gateway_ParallelDiff'
+    gateway_ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          examples:
+          - UNAUTHORIZED
+          - FORBIDDEN
+          - NOT_FOUND
+          - RATE_LIMITED
+          - UPSTREAM_UNAVAILABLE
+          - GATEWAY_TIMEOUT
+    ai_AiHealthResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - provider
+      - model
+      - vectorStore
+      - indexedChunks
+      properties:
+        status:
+          type: string
+          examples:
+          - UP
+        provider:
+          type: string
+          examples:
+          - ollama
+          - watsonx
+          - extractive-baseline
+        model:
+          type: string
+        vectorStore:
+          type: string
+          examples:
+          - chroma
+          - pgvector
+        indexedChunks:
+          type: integer
+    ai_RetrieveRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - query
+      properties:
+        query:
+          type: string
+          minLength: 1
+        topK:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 5
+        component:
+          type: string
+          description: Optional filter by component metadata
+    ai_Citation:
+      type: object
+      additionalProperties: false
+      required:
+      - path
+      - component
+      - startLine
+      - endLine
+      properties:
+        path:
+          type: string
+        component:
+          type: string
+        startLine:
+          type: integer
+          minimum: 1
+        endLine:
+          type: integer
+          minimum: 1
+    ai_RetrievalResult:
+      type: object
+      additionalProperties: false
+      required:
+      - chunkId
+      - path
+      - component
+      - startLine
+      - endLine
+      - score
+      - text
+      properties:
+        chunkId:
+          type: string
+        path:
+          type: string
+        component:
+          type: string
+        startLine:
+          type: integer
+        endLine:
+          type: integer
+        score:
+          type: number
+        text:
+          type: string
+    ai_RetrieveResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - query
+      - results
+      properties:
+        query:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ai_RetrievalResult'
+    ai_GenerateRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - component
+      properties:
+        component:
+          type: string
+          description: Legacy component key, e.g. catalog, circulation, fines, cobol-fines, notifications.
+        instructions:
+          type: string
+          description: Optional additional guidance for the model prompt.
+    ai_ValidationResult:
+      type: object
+      additionalProperties: true
+      required:
+      - valid
+      - checks
+      properties:
+        valid:
+          type: boolean
+        checks:
+          type: array
+          items:
+            type: string
+    ai_Decision:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      - reviewer
+      - reviewerNote
+      - decidedAt
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+        reviewer:
+          type: string
+        reviewerNote:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+    ai_Artifact:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - capability
+      - title
+      - component
+      - provider
+      - model
+      - status
+      - draft
+      - citations
+      - validation
+      - createdAt
+      - decisions
+      properties:
+        id:
+          type: string
+          format: uuid
+        capability:
+          type: string
+          enum:
+          - assessment
+          - openapi
+          - java-scaffold
+          - cobol-fines
+        title:
+          type: string
+        component:
+          type: string
+        provider:
+          type: string
+        model:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - APPROVED
+          - REJECTED
+        draft:
+          type: object
+          additionalProperties: true
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ai_Citation'
+        validation:
+          $ref: '#/components/schemas/ai_ValidationResult'
+        createdAt:
+          type: string
+          format: date-time
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ai_Decision'
+    ai_PagedArtifactsResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ai_Artifact'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+        totalPages:
+          type: integer
+    ai_DecisionRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      - reviewerNote
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+        reviewerNote:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    ai_EvalReport:
+      type: object
+      additionalProperties: true
+      required:
+      - provider
+      - model
+      - runAt
+      - tasks
+      - metrics
+      properties:
+        provider:
+          type: string
+        model:
+          type: string
+        runAt:
+          type: string
+          format: date-time
+        tasks:
+          type: integer
+        metrics:
+          type: object
+          additionalProperties: true
+    ai_ProblemDetails:
+      type: object
+      description: RFC 7807 problem details with stable extension code.
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+  parameters:
+    catalog_BookId:
+      name: bookId
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Book identifier
+    catalog_InternalToken:
+      name: X-Internal-Token
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Shared local service token (INTERNAL_API_TOKEN).
+    circulation_MemberId:
+      name: memberId
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Member identifier
+    circulation_LoanId:
+      name: loanId
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Loan identifier
+    circulation_Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    circulation_Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    circulation_IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated unique key per logical mutation; max 128 chars.
+      schema:
+        type: string
+        maxLength: 128
+    fines_Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    fines_Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    fines_IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        maxLength: 128
+    notification_Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    notification_Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    ai_Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    ai_Size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+    ai_ArtifactId:
+      name: artifactId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    catalog_BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/catalog_ProblemDetails'
+    catalog_Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/catalog_ProblemDetails'
+    catalog_Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/catalog_ProblemDetails'
+    catalog_NotFound:
+      description: Resource not found (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/catalog_ProblemDetails'
+    circulation_BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/circulation_ProblemDetails'
+    circulation_Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/circulation_ProblemDetails'
+    circulation_Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/circulation_ProblemDetails'
+    circulation_NotFound:
+      description: Resource not found (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/circulation_ProblemDetails'
+    fines_BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/fines_ProblemDetails'
+    fines_Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/fines_ProblemDetails'
+    fines_Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/fines_ProblemDetails'
+    fines_Conflict:
+      description: Domain or idempotency conflict (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/fines_ProblemDetails'
+    notification_BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/notification_ProblemDetails'
+    notification_Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/notification_ProblemDetails'
+    notification_Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/notification_ProblemDetails'
+    notification_NotFound:
+      description: Notification not found (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/notification_ProblemDetails'
+    gateway_Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/gateway_ProblemDetails'
+    gateway_Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/gateway_ProblemDetails'
+    ai_BadRequest:
+      description: Validation error (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ai_ProblemDetails'
+    ai_Unauthorized:
+      description: Missing or invalid JWT (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ai_ProblemDetails'
+    ai_Forbidden:
+      description: Authenticated but not allowed (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ai_ProblemDetails'
+    ai_NotFound:
+      description: Resource not found (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ai_ProblemDetails'
+    ai_ServiceUnavailable:
+      description: Model provider unavailable (RFC 7807)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ai_ProblemDetails'

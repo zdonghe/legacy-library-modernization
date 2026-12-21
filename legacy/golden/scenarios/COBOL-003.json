@@ -1,0 +1,42 @@
+{
+  "id": "COBOL-003",
+  "category": "cobol",
+  "title": "Due date exactly equals as-of",
+  "description": "Boundary: dueDate == asOf yields zero days overdue and zero fine.",
+  "targets": [
+    "cobol",
+    "modern"
+  ],
+  "input": {
+    "asOf": "2020-03-20",
+    "records": [
+      {
+        "loanId": 2001,
+        "memberId": 1,
+        "bookId": 1,
+        "dueDate": "2020-03-20",
+        "status": "A"
+      }
+    ]
+  },
+  "command": "COBOL_INPUT=<loans.dat> COBOL_FINES_OUT=<fines.dat> COBOL_REPORT_OUT=<overdue-report.txt> legacy/cobol-fines/bin/finescalc",
+  "expected": {
+    "fines": [
+      {
+        "loanId": 2001,
+        "memberId": 1,
+        "bookId": 1,
+        "daysOverdue": 0,
+        "fineCents": 0,
+        "asOf": "2020-03-20"
+      }
+    ],
+    "summary": {
+      "totalRecords": 1,
+      "overdueRecords": 0,
+      "totalFineCents": 0
+    },
+    "finesDat": "F0200100001000010000000020200320\n",
+    "reportText": "OVERDUE FINE REPORT AS OF 2020-03-20\nLOAN-ID MEMBER-ID BOOK-ID DAYS-OVERDUE FINE-CAD\nTOTAL RECORDS: 00001\nOVERDUE RECORDS: 00000\nTOTAL FINE CENTS: 0000000\n"
+  }
+}

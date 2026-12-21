@@ -1,0 +1,42 @@
+{
+  "id": "COBOL-006",
+  "category": "cobol",
+  "title": "41 days overdue capped",
+  "description": "41 overdue days computes 2050 cents then caps at 2000 cents.",
+  "targets": [
+    "cobol",
+    "modern"
+  ],
+  "input": {
+    "asOf": "2020-04-30",
+    "records": [
+      {
+        "loanId": 2004,
+        "memberId": 4,
+        "bookId": 4,
+        "dueDate": "2020-03-20",
+        "status": "A"
+      }
+    ]
+  },
+  "command": "COBOL_INPUT=<loans.dat> COBOL_FINES_OUT=<fines.dat> COBOL_REPORT_OUT=<overdue-report.txt> legacy/cobol-fines/bin/finescalc",
+  "expected": {
+    "fines": [
+      {
+        "loanId": 2004,
+        "memberId": 4,
+        "bookId": 4,
+        "daysOverdue": 41,
+        "fineCents": 2000,
+        "asOf": "2020-04-30"
+      }
+    ],
+    "summary": {
+      "totalRecords": 1,
+      "overdueRecords": 1,
+      "totalFineCents": 2000
+    },
+    "finesDat": "F0200400004000040410200020200430\n",
+    "reportText": "OVERDUE FINE REPORT AS OF 2020-04-30\nLOAN-ID MEMBER-ID BOOK-ID DAYS-OVERDUE FINE-CAD\nLOAN 02004 MEMBER 00004 BOOK 00004 DAYS 041 FINE CAD   20.00\nTOTAL RECORDS: 00001\nOVERDUE RECORDS: 00001\nTOTAL FINE CENTS: 0002000\n"
+  }
+}

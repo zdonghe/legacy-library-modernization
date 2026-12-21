@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.cob text eol=lf
+*.cpy text eol=lf
+*.dat text eol=lf
+*.txt text eol=lf
+Makefile text eol=lf
+mvnw text eol=lf
+*.bat text eol=crlf

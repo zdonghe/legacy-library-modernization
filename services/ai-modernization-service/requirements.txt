@@ -11,6 +11,6 @@ openapi-spec-validator==0.7.2
 psycopg[binary]==3.3.2
 opentelemetry-sdk==1.46.2
 opentelemetry-exporter-otlp-proto-http==1.46.2
-ruff==0.14.11
+ruff==0.17.8
 pytest==9.0.3
 pytest-cov==7.0.0

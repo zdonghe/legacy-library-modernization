@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -135,7 +136,13 @@ def test_auth_required_when_not_disabled(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("AI_AUTH_DISABLED", "true")
 
 
-def test_validation_error_shape_and_metrics_endpoint(monkeypatch: pytest.MonkeyPatch):
+def test_validation_error_shape_and_metrics_endpoint(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    eval_results = tmp_path / "eval-results.json"
+    eval_results.write_text(
+        json.dumps({"metrics": {"generatedTestPassRate": 1.0, "schemaValidityRate": 1.0}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("AI_EVAL_RESULTS_PATH", str(eval_results))
     bad = client.post("/api/v1/ai/generate/assessment", json={"component": ""})
     assert bad.status_code == 400
     assert bad.json()["code"] == "VALIDATION_ERROR"
@@ -143,4 +150,3 @@ def test_validation_error_shape_and_metrics_endpoint(monkeypatch: pytest.MonkeyP
     assert metrics.status_code == 200
     assert "ai_indexed_chunks" in metrics.text
     assert "ai_eval_test_pass_ratio" in metrics.text
-    monkeypatch.setenv("AI_EVAL_RESULTS_PATH", str(ROOT / "docs" / "ai-evaluation" / "results.json"))

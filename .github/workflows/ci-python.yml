@@ -15,6 +15,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONPATH: ${{ github.workspace }}/services/ai-modernization-service
+
 jobs:
   python:
     runs-on: ubuntu-latest

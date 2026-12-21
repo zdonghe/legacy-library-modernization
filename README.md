@@ -108,7 +108,7 @@ The service exchanges `CLOUDANT_APIKEY` for an IBM IAM bearer token and refreshe
 
 ## Limitations
 
-- No OpenShift, Kubernetes, or IBM Cloud deployment was run. Helm and Terraform checks pass locally; no apply.
+- No OpenShift or Kubernetes application deployment was run. IBM Cloudant Lite was validated live as a managed NoSQL service; the services run locally. Helm and Terraform checks pass locally; no apply.
 - No live IBM Event Streams or Instana. The watsonx.ai provider is implemented behind the adapter interface but was not run live; local Ollama Granite was used instead.
 - The deploy workflow has not been run, and no container image push or scan has been done.
 - No peer interviews or usability sessions were run. No narrated demo video.
